@@ -58,49 +58,384 @@ try:
         conn.commit()
 except Exception: pass
 
+# ======================================================================================
+# --- GENİŞLETİLMİŞ MOTOR VERİTABANI (KRONİK SORUNLAR + AVANTAJLAR) ---
+# Her motor için: tanitim, avantajlar(list), sorunlar(list), bakim_maliyeti, puan, karar
+# ======================================================================================
+ENGINE_DATABASE = {
+    "B58": {
+        "ad": "BMW B58 (3.0L Turbo I6 Benzinli)",
+        "tanitim": "BMW'nin efsanevi sıralı 6 silindirli motoru, ZF 8 ileri şanzımanla mükemmel uyum sağlar.",
+        "avantajlar": [
+            "Kapalı deck blok mimarisi sayesinde yüksek tork/basınca dayanıklı",
+            "Fabrika çıkışı güvenle 450+ HP'ye kadar chip tuning kaldırabilir",
+            "Pürüzsüz, titreşimsiz 6 silindirli çalışma karakteri",
+            "300.000 km üzerini düzenli bakımla rahatlıkla görebilir",
+        ],
+        "sorunlar": [
+            "Su pompası / termostat ünitesinde zamanla hafif terlemeler",
+            "Yüksek basınç yakıt pompasında (HPFP) nadir arızalar",
+            "VANOS sistemi uzun vadede solenoid arızası yapabilir",
+        ],
+        "bakim_maliyeti": "Orta-Yüksek (yüksek performanslı sentetik yağ gerektirir)",
+        "puan": 96, "karar": "GÖNÜL RAHATLIĞIYLA TERCİH EDİLEBİLİR 🟢",
+    },
+    "N47": {
+        "ad": "BMW N47 (2.0L Dizel)",
+        "tanitim": "BMW'nin çok satan 2.0 dizel motoru; triger zincirinin şanzıman tarafında (arkada) olmasıyla bilinir.",
+        "avantajlar": ["Güçlü tork eğrisi ve iyi yakıt ekonomisi", "Geniş yedek parça ve servis ağı"],
+        "sorunlar": [
+            "Triger zinciri kopma riski (en kritik sorun, motor sökülerek değişir)",
+            "Emme manifoldunda kurum/kir bağlanması",
+            "Enjektör conta kaçakları",
+        ],
+        "bakim_maliyeti": "Yüksek (zincir değişimi motorun sökülmesini gerektirir, işçilik pahalı)",
+        "puan": 58, "karar": "DİKKATLİ OLUNMALI / ZİNCİR GEÇMİŞİ MUTLAKA KONTROL EDİLMELİ 🟡",
+    },
+    "N20": {
+        "ad": "BMW N20 (2.0L Turbo Benzinli I4)",
+        "tanitim": "B58'den önceki nesil 4 silindirli turbo motor.",
+        "avantajlar": ["İyi performans/yakıt tüketimi dengesi", "Kompakt ve hafif"],
+        "sorunlar": [
+            "Timing zinciri gerdiricisi erken aşınabilir",
+            "Buji kuyusuna yağ sızıntısı (valve cover conta)",
+            "Turbo aktüatör arızaları",
+        ],
+        "bakim_maliyeti": "Orta-Yüksek",
+        "puan": 65, "karar": "SERVİS GEÇMİŞİ İYİYSE TERCİH EDİLEBİLİR 🟡",
+    },
+    "K9K": {
+        "ad": "Renault/Nissan 1.5 dCi (K9K)",
+        "tanitim": "Dünyanın en çok üretilen ve en dayanıklı küçük hacimli dizel motorlarından biri.",
+        "avantajlar": [
+            "Doğru bakımla neredeyse bitmeyen bir motor",
+            "Çok düşük yakıt tüketimi (ortalama 4-5 L/100km)",
+            "Parça bulunabilirliği ve işçilik maliyeti çok düşük",
+            "Basit mekanik yapı, kolay tamir edilebilir",
+        ],
+        "sorunlar": [
+            "Turbo aşırı yüklenirse erken yıpranabilir (özellikle chip tuning sonrası)",
+            "EGR valfi tıkanması (şehir içi kısa mesafe kullanımda)",
+            "DPF (partikül filtresi) tıkanması uzun rölanti/şehir içi kullanımda",
+        ],
+        "bakim_maliyeti": "Düşük",
+        "puan": 88, "karar": "GÖNÜL RAHATLIĞIYLA TERCİH EDİLEBİLİR 🟢",
+    },
+    "MULTIJET": {
+        "ad": "Fiat 1.3 / 1.6 MultiJet",
+        "tanitim": "Basit mimarisi ve döküm blok yapısıyla aşırı dayanıklı bir dizel aile.",
+        "avantajlar": [
+            "Türkiye'de parça bolluğu ve ucuz işçilik",
+            "Düşük yakıt tüketimi",
+            "Her yerde usta bulunabilir, kolay servis",
+        ],
+        "sorunlar": [
+            "1.3 Multijet'te triger zinciri gerdiricisi zamanla ses yapabilir",
+            "Enjektör arızaları (özellikle kalitesiz yakıtla)",
+            "DPF tıkanıklığı",
+        ],
+        "bakim_maliyeti": "Düşük",
+        "puan": 90, "karar": "KESİNLİKLE TERCİH EDİLEBİLİR 🟢",
+    },
+    "TSI": {
+        "ad": "VW/Audi/Skoda/Seat TSI (1.0 / 1.4 / 1.5 / 2.0 Turbo Benzinli)",
+        "tanitim": "VAG grubunun küçük hacimli turbo benzinli motor ailesi (EA211 / EA888).",
+        "avantajlar": [
+            "İyi performans ve kabul edilebilir yakıt tüketimi dengesi",
+            "2.0 TSI (EA888) güçlü ve tuning'e açık",
+        ],
+        "sorunlar": [
+            "Zincirli ilk nesillerde (EA111/EA888 Gen1-2) timing zinciri gerdiricisi arızası ÇOK KRİTİK (motor hasarına yol açabilir)",
+            "Yağ tüketimi (özellikle EA888 Gen1/2)",
+            "Su pompası (plastik gövdeli) arızaları",
+            "Karbon birikintisi (direkt enjeksiyonlu modellerde emme supaplarında)",
+        ],
+        "bakim_maliyeti": "Orta-Yüksek",
+        "puan": 68, "karar": "ZİNCİR DEĞİŞİM GEÇMİŞİ MUTLAKA SORULMALI 🟡",
+    },
+    "TDI": {
+        "ad": "VW/Audi/Skoda/Seat TDI (1.6 / 2.0 Dizel)",
+        "tanitim": "VAG grubunun yaygın common-rail dizel motor ailesi.",
+        "avantajlar": [
+            "İyi yakıt ekonomisi ve tork",
+            "2.0 TDI (EA288/EA189) doğru bakımla uzun ömürlü",
+        ],
+        "sorunlar": [
+            "DPF ve EGR tıkanıklığı (şehir içi kısa mesafede sık görülür)",
+            "Enjektör arızaları, yüksek basınç pompası sorunları",
+            "Zincirli modellerde triger zinciri uzaması",
+            "Dizelgate (emisyon yazılımı) sonrası bazı modellerde performans/yakıt tüketimi değişkenliği",
+        ],
+        "bakim_maliyeti": "Orta",
+        "puan": 75, "karar": "BAKIM GEÇMİŞİNE BAĞLI, GENEL OLARAK TERCİH EDİLEBİLİR 🟡",
+    },
+    "ECOBOOST": {
+        "ad": "Ford EcoBoost (1.0 / 1.5 / 1.6 Turbo Benzinli)",
+        "tanitim": "Ford'un küçük hacimli turbo benzinli motor ailesi.",
+        "avantajlar": ["Hacmine göre güçlü performans", "Hafif ve kompakt"],
+        "sorunlar": [
+            "1.0 EcoBoost'ta triger kayışı yağ içinde (wet belt) — zamanla parçalanıp motor bloğunu tıkayabilir, EN KRİTİK SORUN",
+            "Soğutma suyu silindire sızıntısı (bazı 1.6 EcoBoost modellerinde)",
+            "Turbo erken arızası",
+        ],
+        "bakim_maliyeti": "Orta-Yüksek (wet belt değişimi pahalı ve zamanında yapılmazsa motor gider)",
+        "puan": 55, "karar": "1.0 ECOBOOST'TA WET BELT DEĞİŞİM GEÇMİŞİ ŞART, YOKSA RİSKLİ 🔴",
+    },
+    "TDCI": {
+        "ad": "Ford TDCi (1.5 / 1.6 / 2.0 Dizel)",
+        "tanitim": "Ford'un PSA ile ortak geliştirdiği yaygın dizel motor ailesi.",
+        "avantajlar": ["İyi yakıt ekonomisi", "Geniş servis ve parça ağı"],
+        "sorunlar": [
+            "Triger kayışı su pompasıyla birlikte döner, zamanında değişmezse kopma riski",
+            "DPF tıkanıklığı",
+            "Enjektör arızaları",
+        ],
+        "bakim_maliyeti": "Orta",
+        "puan": 78, "karar": "PERİYODİK BAKIMLARI DÜZENLİYSE TERCİH EDİLEBİLİR 🟢",
+    },
+    "CDTI": {
+        "ad": "Opel CDTI (1.3 / 1.6 / 2.0 Dizel)",
+        "tanitim": "Opel'in (çoğu Fiat/PSA ortaklı) dizel motor ailesi.",
+        "avantajlar": ["1.3 CDTI (Fiat ortaklı) oldukça dayanıklı ve ekonomik"],
+        "sorunlar": [
+            "1.6 CDTI'de triger zinciri gerdiricisi arızaları yaygın",
+            "DPF ve EGR tıkanıklığı",
+            "Enjektör O-ring kaçakları",
+        ],
+        "bakim_maliyeti": "Orta",
+        "puan": 72, "karar": "MODELE GÖRE DEĞİŞİR, SERVİS GEÇMİŞİ KONTROL EDİLMELİ 🟡",
+    },
+    "HDI": {
+        "ad": "Peugeot/Citroën HDi (1.6 / 2.0 Dizel)",
+        "tanitim": "PSA grubunun yaygın common-rail dizel motor ailesi (Ford TDCi ile ortak).",
+        "avantajlar": ["İyi yakıt ekonomisi", "Ucuz işçilik ve bol parça"],
+        "sorunlar": [
+            "Triger kayışı/su pompası zamanında değişmezse ciddi motor hasarı",
+            "FAP (DPF) tıkanıklığı ve katkı sıvısı sorunları",
+            "Enjektör arızaları",
+        ],
+        "bakim_maliyeti": "Düşük-Orta",
+        "puan": 76, "karar": "BAKIMLI İSE TERCİH EDİLEBİLİR 🟢",
+    },
+    "CRDI": {
+        "ad": "Hyundai/Kia CRDi (1.5 / 1.6 / 2.0 Dizel)",
+        "tanitim": "Hyundai-Kia grubunun yaygın dizel motor ailesi.",
+        "avantajlar": [
+            "Genel olarak dayanıklı ve bakım maliyeti makul",
+            "Uzun garanti süreleri (Hyundai/Kia fabrika garantisi)",
+        ],
+        "sorunlar": [
+            "DPF tıkanıklığı (şehir içi kullanımda)",
+            "Enjektör arızaları",
+            "Bazı 1.6 CRDi modellerinde zincir gerdirici sesleri",
+        ],
+        "bakim_maliyeti": "Orta",
+        "puan": 82, "karar": "TERCİH EDİLEBİLİR 🟢",
+    },
+    "OM651": {
+        "ad": "Mercedes OM651 (2.2L Dizel)",
+        "tanitim": "Mercedes'in yaygın 4 silindirli common-rail dizel motoru (C/E/Vito/Sprinter).",
+        "avantajlar": ["Sağlam blok yapısı, yüksek kilometre potansiyeli", "Güçlü tork"],
+        "sorunlar": [
+            "Enjektör somunlarında (kafa) kırılma riski (yanlış işçilikte)",
+            "Vakum pompası arızaları",
+            "DPF/EGR tıkanıklığı",
+        ],
+        "bakim_maliyeti": "Orta-Yüksek",
+        "puan": 80, "karar": "YETKİLİ SERVİS GEÇMİŞİYLE TERCİH EDİLEBİLİR 🟢",
+    },
+    "D4D": {
+        "ad": "Toyota D-4D (1.4 / 2.0 / 2.2 Dizel)",
+        "tanitim": "Toyota'nın efsanevi güvenilirlikteki dizel motor ailesi.",
+        "avantajlar": [
+            "Otomotiv sektöründe güvenilirlik standardı kabul edilir",
+            "Çok düşük arıza oranı, yüksek km'lere rahatlıkla çıkar",
+            "Yeniden satış değeri yüksek",
+        ],
+        "sorunlar": ["DPF tıkanıklığı (şehir içi kullanımda)", "Parça fiyatları marka primi nedeniyle biraz yüksek"],
+        "bakim_maliyeti": "Orta (parça pahalı ama arıza az)",
+        "puan": 93, "karar": "GÖNÜL RAHATLIĞIYLA TERCİH EDİLEBİLİR 🟢",
+    },
+    "HYBRID": {
+        "ad": "Toyota/Lexus Hybrid Sistemi (THS)",
+        "tanitim": "Planet dişli tabanlı, kavramasız hibrit güç aktarma sistemi.",
+        "avantajlar": [
+            "Son derece düşük arıza oranı, 20+ yıl saha tecrübesi var",
+            "Şehir içinde çok düşük yakıt tüketimi",
+            "Hibrit batarya genelde 300.000+ km dayanır",
+            "Fren balata/disk ömrü rejeneratif fren sayesinde uzun",
+        ],
+        "sorunlar": ["Batarya değişimi gerekirse maliyetli olabilir (ama nadir)", "Otoyolda yakıt avantajı şehir içine göre azalır"],
+        "bakim_maliyeti": "Düşük",
+        "puan": 95, "karar": "GÖNÜL RAHATLIĞIYLA TERCİH EDİLEBİLİR 🟢",
+    },
+}
+
+# Marka bazlı genel güvenilirlik / avantaj / dezavantaj veritabanı
+BRAND_DATABASE = {
+    "TOYOTA": {
+        "avantajlar": ["Sektörün en güvenilir markalarından biri", "Çok yüksek ikinci el değeri", "Düşük arıza oranı", "Geniş servis ağı"],
+        "dezavantajlar": ["Parça/işçilik fiyatları bazı rakiplere göre yüksek", "Tasarım bazı modellerde muhafazakar kalabiliyor"],
+        "guvenilirlik": 93,
+    },
+    "HONDA": {
+        "avantajlar": ["Dayanıklı ve uzun ömürlü motorlar", "Sportif sürüş karakteri", "İyi yakıt ekonomisi"],
+        "dezavantajlar": ["Bazı modellerde şanzıman (CVT) ömrü tartışmalı", "Servis ağı bazı şehirlerde sınırlı"],
+        "guvenilirlik": 88,
+    },
+    "RENAULT": {
+        "avantajlar": ["Türkiye'de üretim/parça/servis avantajı", "Uygun bakım maliyeti", "K9K dizel motoru çok dayanıklı"],
+        "dezavantajlar": ["Elektronik aksamda zaman zaman arızalar", "İç donanım kalitesi bütçe segmentte sınırlı"],
+        "guvenilirlik": 78,
+    },
+    "VOLKSWAGEN": {
+        "avantajlar": ["Sağlam kasa yapısı ve yol tutuşu", "Kaliteli iç mekan malzemesi", "Geniş model yelpazesi"],
+        "dezavantajlar": ["DSG şanzıman bakım maliyeti yüksek", "Turbo benzinli motorlarda zincir/yağ tüketimi sorunları", "Garanti sonrası parça/işçilik pahalı"],
+        "guvenilirlik": 74,
+    },
+    "BMW": {
+        "avantajlar": ["Güçlü ve dayanıklı motor blokları (özellikle B5x serisi)", "Üstün sürüş dinamikleri", "Prestij ve marka değeri"],
+        "dezavantajlar": ["Bakım ve parça maliyeti yüksek", "Elektronik aksam (iDrive, sensörler) zamanla arızalanabilir", "Yağ tüketimi bazı eski modellerde"],
+        "guvenilirlik": 80,
+    },
+    "MERCEDES": {
+        "avantajlar": ["Sağlam kasa ve güvenlik donanımı", "Konforlu süspansiyon", "Prestij"],
+        "dezavantajlar": ["Garanti sonrası bakım maliyeti çok yüksek", "Bazı modellerde elektronik arızalar", "Hava süspansiyonu pahalı tamir gerektirebilir"],
+        "guvenilirlik": 82,
+    },
+    "FIAT": {
+        "avantajlar": ["Çok düşük parça ve işçilik maliyeti", "Türkiye'de güçlü servis ağı", "MultiJet dizel motoru dayanıklı"],
+        "dezavantajlar": ["Pas/korozyon eğilimi bazı eski modellerde", "İç mekan malzeme kalitesi sınırlı"],
+        "guvenilirlik": 76,
+    },
+    "HYUNDAI": {
+        "avantajlar": ["Uzun fabrika garantisi", "Modern donanım/fiyat dengesi", "CRDi motorlar dayanıklı"],
+        "dezavantajlar": ["İkinci el değer kaybı bazı rakiplere göre hızlı olabilir", "Bazı modellerde DCT şanzıman arızaları"],
+        "guvenilirlik": 83,
+    },
+    "KIA": {
+        "avantajlar": ["Uzun garanti (bazı modellerde 7 yıl)", "İyi donanım/fiyat oranı", "Hyundai ile paylaşılan dayanıklı motorlar"],
+        "dezavantajlar": ["İkinci el değer kaybı", "Bazı modellerde şanzıman titreşimi (DCT)"],
+        "guvenilirlik": 83,
+    },
+    "FORD": {
+        "avantajlar": ["Türkiye'de üretim (Ford Otosan) ve güçlü parça ağı", "Ticari araçlarda (Transit) sektör lideri dayanıklılık"],
+        "dezavantajlar": ["1.0 EcoBoost wet-belt riski", "Bazı modellerde DPS6 çift kavramalı şanzıman sorunları"],
+        "guvenilirlik": 75,
+    },
+    "OPEL": {
+        "avantajlar": ["Konforlu süspansiyon ayarı", "Makul fiyatlı yedek parça"],
+        "dezavantajlar": ["Elektronik aksam arızaları", "Bazı dizel motorlarda triger/enjektör sorunları"],
+        "guvenilirlik": 73,
+    },
+    "PEUGEOT": {
+        "avantajlar": ["Konforlu ve şık iç mekan", "İyi yakıt ekonomisi"],
+        "dezavantajlar": ["Elektronik arızalar (BSI modülü) yaygın şikayet", "FAP/DPF tıkanıklığı"],
+        "guvenilirlik": 72,
+    },
+    "AUDI": {
+        "avantajlar": ["Kaliteli iç mekan ve teknoloji donanımı", "Quattro dört çeker sistemi güvenilir"],
+        "dezavantajlar": ["Garanti sonrası bakım maliyeti çok yüksek", "TSI motorlarda yağ tüketimi/zincir sorunları"],
+        "guvenilirlik": 78,
+    },
+    "DACIA": {
+        "avantajlar": ["Piyasanın en düşük bakım/parça maliyeti", "Basit ve dayanıklı mekanik (Renault ile ortak motorlar)", "Yüksek fiyat/performans"],
+        "dezavantajlar": ["Donanım ve konfor seviyesi sınırlı", "İç mekan malzeme kalitesi mütevazı"],
+        "guvenilirlik": 80,
+    },
+    "SKODA": {
+        "avantajlar": ["VW platformunun avantajlarını daha uygun fiyata sunar", "Geniş iç hacim"],
+        "dezavantajlar": ["VW grubu ortak motor sorunlarını (TSI/TDI) paylaşır", "DSG bakım maliyeti"],
+        "guvenilirlik": 77,
+    },
+    "NISSAN": {
+        "avantajlar": ["Dayanıklı dizel motorlar (K9K ortaklığı)", "SUV modellerinde iyi donanım/fiyat"],
+        "dezavantajlar": ["CVT şanzımanlarda ömür/performans şikayetleri", "Bazı modellerde pas eğilimi"],
+        "guvenilirlik": 77,
+    },
+}
+
+# ======================================================================================
 # --- OTOMOTİV UZMAN YAPAY ZEKA VE HESAPLAMA MODÜLLERİ ---
+# ======================================================================================
 class EngineExpertAI:
     @staticmethod
     def motor_analiz_et(motor_kodu_veya_adi):
         kod = motor_kodu_veya_adi.upper().strip()
-        if "B58" in kod:
-            return """**[ENGINE EXPERT AI - MOTOR ANALİZ RAPORU: BMW B58 (3.0L Turbo I6)]**
-- **Genel Tanıtım:** BMW'nin efsanevi sıralı 6 silindirli B58 motoru, ZF 8 ileri şanzımanla mükemmel uyum sağlar.
-- **Dayanıklılık:** Mekanik olarak olağanüstü sağlamdır. Kapalı blok mimarisi ve dayanıklı iç organları sayesinde yüksek basınçlara dayanır.
-- **Kronik Sorunlar:** Su pompası ve termostat ünitesinde nadiren hafif terletmeler görülebilir.
-- **Bakım Maliyeti:** Yüksek performanslı sentetik yağ gerektirir (Orta-Yüksek).
-- **Yüksek Kilometre:** 300.000 KM üstünü doğru bakımlarla rahatlıkla devirebilir.
-- **Genel Puan:** 96 / 100
-- **Son Karar:** GÖNÜL RAHATLIĞIYLA TERCİH EDİLEBİLİR 🟢"""
-        elif "N47" in kod:
-            return """**[ENGINE EXPERT AI - MOTOR ANALİZ RAPORU: BMW N47 (2.0L Dizel)]**
-- **Genel Tanıtım:** BMW'nin çok satan 2.0 dizel motorudur ancak triger zincirinin şanzıman tarafında (arkada) olmasıyla bilinir.
-- **Kronik Sorunlar:** Triger zinciri kopma riski, emme manifoldu kurum bağlanması.
-- **Bakım Maliyeti:** Zincir değişimi motorun sökülmesini gerektirdiği için işçilik masrafı yüksektir.
-- **Genel Puan:** 58 / 100
-- **Son Karar:** DİKKATLİ OLUNMALI / ZİNCİR KONTROLÜ ŞART 🟡"""
-        elif "1.5 DCI" in kod or "K9K" in kod:
-            return """**[ENGINE EXPERT AI - MOTOR ANALİZ RAPORU: RENAULT 1.5 dCi (K9K)]**
-- **Genel Tanıtım:** Dünyanın en dayanıklı küçük hacimli dizel motorlarındandır.
-- **Dayanıklılık:** Doğru bakımlarla bitmeyen bir motordur.
-- **Genel Puan:** 88 / 100
-- **Son Karar:** GÖNÜL RAHATLIĞIYLA TERCİH EDİLEBİLİR 🟢"""
-        elif "MULTIJET" in kod:
-            return """**[ENGINE EXPERT AI - MOTOR ANALİZ RAPORU: FİAT 1.3/1.6 MULTİJET]**
-- **Genel Tanıtım:** Basit mimarisi ve döküm blok yapısıyla aşırı dayanıklıdır. Türkiye'de parça bolluğu ve ucuz işçiliği vardır.
-- **Genel Puan:** 90 / 100
-- **Son Karar:** KESİNLİKLE TERCİH EDİLEBİLİR 🟢"""
+        eslesen_anahtar = None
+        # Önce tam/parça eşleşmesi ara
+        alias_map = {
+            "1.5 DCI": "K9K", "1.5DCI": "K9K", "DCI": "K9K",
+            "MULTIJET": "MULTIJET", "1.3 MULTIJET": "MULTIJET", "1.6 MULTIJET": "MULTIJET",
+            "TSI": "TSI", "TFSI": "TSI",
+            "TDI": "TDI",
+            "ECOBOOST": "ECOBOOST",
+            "TDCI": "TDCI",
+            "CDTI": "CDTI",
+            "HDI": "HDI", "HDİ": "HDI",
+            "CRDI": "CRDI", "CRDİ": "CRDI",
+            "OM651": "OM651",
+            "D4D": "D4D", "D-4D": "D4D",
+            "HYBRID": "HYBRID", "HİBRİT": "HYBRID", "HIBRIT": "HYBRID",
+        }
+        for anahtar in ENGINE_DATABASE:
+            if anahtar in kod:
+                eslesen_anahtar = anahtar
+                break
+        if not eslesen_anahtar:
+            for alias, hedef in alias_map.items():
+                if alias in kod:
+                    eslesen_anahtar = hedef
+                    break
+
+        if eslesen_anahtar:
+            m = ENGINE_DATABASE[eslesen_anahtar]
+            avantaj_metni = "\n".join([f"  ✅ {a}" for a in m["avantajlar"]])
+            sorun_metni = "\n".join([f"  ⚠ {s}" for s in m["sorunlar"]])
+            return f"""**[ENGINE EXPERT AI - MOTOR ANALİZ RAPORU: {m['ad']}]**
+- **Genel Tanıtım:** {m['tanitim']}
+
+**✅ AVANTAJLARI:**
+{avantaj_metni}
+
+**⚠ KRONİK SORUNLARI:**
+{sorun_metni}
+
+- **Bakım Maliyeti:** {m['bakim_maliyeti']}
+- **Genel Puan:** {m['puan']} / 100
+- **Son Karar:** {m['karar']}"""
         else:
             return f"""**[ENGINE EXPERT AI - MOTOR ANALİZ RAPORU: '{motor_kodu_veya_adi}']**
 - **Genel Tanıtım:** Sorguladığınız motor kodu/modeli veritabanımızda taranmıştır. Periyodik bakımları yapıldığı sürece ömrünü korur.
+- **Genel Öneri:** Triger/zincir değişim geçmişi, yağ bakım periyodu ve DPF/EGR durumu mutlaka sorgulanmalıdır.
 - **Genel Puan:** 75 / 100
 - **Son Karar:** BAKIM GEÇMİŞİNE BAĞLI 🟡"""
+
+class BrandExpertAI:
+    @staticmethod
+    def marka_analiz_et(marka):
+        anahtar = marka.upper().strip()
+        for k in BRAND_DATABASE:
+            if k in anahtar or anahtar in k:
+                veri = BRAND_DATABASE[k]
+                avantaj_metni = "\n".join([f"  ✅ {a}" for a in veri["avantajlar"]])
+                dezavantaj_metni = "\n".join([f"  ⚠ {d}" for d in veri["dezavantajlar"]])
+                return f"""**[BRAND EXPERT AI - MARKA GÜVENİLİRLİK RAPORU: {k}]**
+
+**✅ AVANTAJLARI:**
+{avantaj_metni}
+
+**⚠ DEZAVANTAJLARI / DİKKAT EDİLMESİ GEREKENLER:**
+{dezavantaj_metni}
+
+- **Genel Güvenilirlik Puanı:** {veri['guvenilirlik']} / 100"""
+        return f"**[BRAND EXPERT AI]**\n'{marka}' markası veritabanımızda bulunamadı. Lütfen marka adını kontrol edin (örn: Toyota, Renault, BMW, Fiat, Volkswagen)."
 
 class CarBuyingExpertAI:
     @staticmethod
     def analiz_et(marka, model, yil, motor, guc, yakit, sanziman, km, fiyat, tramer):
         sorgu = f"{marka} {model}".lower()
-        puan = 85 if "honda" in sorgu or "fiat" in sorgu or "renault" in sorgu else 75
+        puan = 85 if "honda" in sorgu or "fiat" in sorgu or "renault" in sorgu or "toyota" in sorgu else 75
         karar = "ALINIR ✅" if puan >= 80 else "PAZARLIKLA ALINIR 🤝"
         return f"""**[CAR BUYING EXPERT AI - SATIN ALMA ANALİZİ]**
 - **Araç:** {marka} {model} ({yil}) - {motor} ({guc}) - {sanziman} - {km:,} KM
@@ -133,6 +468,32 @@ class AutomotiveDiagnosticAI:
 - **KONTROL EDİLECEK PARÇALAR:** Kapak contası, termostat, devridaim.
 - **ÇÖZÜM:** Kapak contası rektefiyesi, termostat değişimi.
 - **CİDDİYET:** KRİTİK - ARACI KULLANMAYIN!"""
+        elif "titreşim" in sorgu or "direksiyon" in sorgu and "titr" in sorgu:
+            return """**[PROFESYONEL ARIZA RAPORU ŞABLONU]**
+- **ARIZA:** Direksiyonda veya kaporta da titreşim.
+- **OLASI NEDENLER:** Lastik balans/rot-balans bozukluğu, fren diski deformasyonu, aks mili arızası.
+- **KONTROL EDİLECEK PARÇALAR:** Lastikler, fren diskleri, rot/rotil, aks kardan mili.
+- **ÇÖZÜM:** Balans ayarı, gerekiyorsa disk/rotil değişimi.
+- **CİDDİYET:** ORTA"""
+        elif "duman" in sorgu:
+            if "mavi" in sorgu:
+                return """**[PROFESYONEL ARIZA RAPORU ŞABLONU]**
+- **ARIZA:** Egzozdan mavi duman çıkışı.
+- **OLASI NEDENLER:** Yağ yanması - piston segmanları veya valf keçeleri aşınmış olabilir.
+- **ÇÖZÜM:** Motor revizyonu gerekebilir, önce yağ tüketim testi yapılmalı.
+- **CİDDİYET:** YÜKSEK"""
+            elif "beyaz" in sorgu:
+                return """**[PROFESYONEL ARIZA RAPORU ŞABLONU]**
+- **ARIZA:** Egzozdan beyaz/yoğun duman çıkışı.
+- **OLASI NEDENLER:** Soğutma suyu yanma odasına karışıyor olabilir (kapak contası), ya da normal soğuk hava buharı.
+- **ÇÖZÜM:** Soğutma suyu seviyesi ve yağ-su karışımı kontrol edilmeli.
+- **CİDDİYET:** KRİTİK (sürekliyse) / NORMAL (soğuk havada kısa süreliyse)"""
+            else:
+                return """**[PROFESYONEL ARIZA RAPORU ŞABLONU]**
+- **ARIZA:** Egzozdan duman çıkışı.
+- **OLASI NEDENLER:** Renk ve yoğunluğa göre değişir (siyah: yakıt zengin karışım, mavi: yağ yanması, beyaz: su karışımı).
+- **ÇÖZÜM:** Duman rengi netleştirilip tekrar sorgulanmalı.
+- **CİDDİYET:** ORTA-YÜKSEK"""
         else:
             return f"""**[PROFESYONEL ARIZA RAPORU ŞABLONU]**
 - **ARIZA:** '{sikayet_metni}'
@@ -304,6 +665,7 @@ else:
     base_menu = [
         "🔍 İleri Seviye Arıza Teşhis & Arama Motoru",
         "⚙️ Engine Expert AI – Motor ve Revizyon Analizi",
+        "🏆 Marka Güvenilirlik Rehberi (Avantaj/Dezavantaj)",
         "🏷️ Car Buying Expert AI – Profesyonel Satın Alma Eksperi",
         "🤖 Ultimate AI & Kronik Bilgi Bankası",
         "🧮 Mühendislik Hesaplama Merkezi",
@@ -330,12 +692,28 @@ else:
     # 2. ENGINE EXPERT AI
     elif sekme == "⚙️ Engine Expert AI – Motor ve Revizyon Analizi":
         st.markdown("""<div class="dashboard-card"><h3>⚙️ Engine Expert AI – Profesyonel Motor İstihbaratı</h3></div>""", unsafe_allow_html=True)
-        motor_sorgu = st.text_input("Motor Kodu veya Modeli:", placeholder="Örn: BMW B58, N47, 1.5 dCi")
+        motor_sorgu = st.text_input("Motor Kodu veya Modeli:", placeholder="Örn: BMW B58, N47, 1.5 dCi, TSI, TDI, EcoBoost, D-4D, Hybrid")
         if st.button("⚙️ Motoru Derinlemesine Analiz Et", use_container_width=True):
             if motor_sorgu.strip():
                 st.markdown(f"<div class='dashboard-card'>{EngineExpertAI.motor_analiz_et(motor_sorgu).replace(chr(10), '<br>')}</div>", unsafe_allow_html=True)
+        with st.expander("📚 Veritabanındaki Motor Kodlarını Gör"):
+            st.write(", ".join(sorted(ENGINE_DATABASE.keys())))
 
-    # 3. CAR BUYING EXPERT AI
+    # 3. MARKA GÜVENİLİRLİK REHBERİ (YENİ)
+    elif sekme == "🏆 Marka Güvenilirlik Rehberi (Avantaj/Dezavantaj)":
+        st.markdown("""<div class="dashboard-card"><h3>🏆 Marka Güvenilirlik Rehberi</h3><p style="color:#9ca3af;">Her markanın genel avantajlarını, bilinen dezavantajlarını ve güvenilirlik puanını görün.</p></div>""", unsafe_allow_html=True)
+        secili_marka = st.selectbox("Bir marka seçin:", sorted(BRAND_DATABASE.keys()))
+        if st.button("🏆 Marka Raporunu Göster", use_container_width=True):
+            rapor = BrandExpertAI.marka_analiz_et(secili_marka)
+            st.markdown(f"<div class='dashboard-card'>{rapor.replace(chr(10), '<br>')}</div>", unsafe_allow_html=True)
+        st.markdown("---")
+        st.subheader("📊 Tüm Markaların Güvenilirlik Karşılaştırması")
+        df_marka = pd.DataFrame([
+            {"Marka": k, "Güvenilirlik Puanı": v["guvenilirlik"]} for k, v in BRAND_DATABASE.items()
+        ]).sort_values("Güvenilirlik Puanı", ascending=False).reset_index(drop=True)
+        st.dataframe(df_marka, use_container_width=True)
+
+    # 4. CAR BUYING EXPERT AI
     elif sekme == "🏷️ Car Buying Expert AI – Profesyonel Satın Alma Eksperi":
         st.markdown("""<div class="dashboard-card"><h3>🏷️ Car Buying Expert AI – Araç Satın Alma Analiz Sistemi</h3></div>""", unsafe_allow_html=True)
         col_cb1, col_cb2 = st.columns(2)
@@ -352,8 +730,12 @@ else:
             cb_tramer = st.text_input("Tramer:", "15.000 TL")
         if st.button("Aracı Satın Alma Açısından Analiz Et", use_container_width=True):
             st.markdown(f"<div class='dashboard-card'>{CarBuyingExpertAI.analiz_et(cb_marka, cb_model, cb_yil, cb_motor, cb_guc, 'Dizel', cb_sanziman, cb_km, cb_fiyat, cb_tramer).replace(chr(10), '<br>')}</div>", unsafe_allow_html=True)
+            marka_rapor = BrandExpertAI.marka_analiz_et(cb_marka)
+            st.markdown(f"<div class='dashboard-card'>{marka_rapor.replace(chr(10), '<br>')}</div>", unsafe_allow_html=True)
+            motor_rapor = EngineExpertAI.motor_analiz_et(cb_motor)
+            st.markdown(f"<div class='dashboard-card'>{motor_rapor.replace(chr(10), '<br>')}</div>", unsafe_allow_html=True)
 
-    # 4. ULTIMATE AI BİLGİ BANKASI
+    # 5. ULTIMATE AI BİLGİ BANKASI
     elif sekme == "🤖 Ultimate AI & Kronik Bilgi Bankası":
         st.markdown("""<div class="dashboard-card"><h3>🤖 Ultimate Automotive AI - Bilgi Bankası</h3></div>""", unsafe_allow_html=True)
         sorgu = st.text_input("Sorgulamak istediğiniz marka, model veya teknik konu:")
@@ -361,7 +743,7 @@ else:
             if sorgu.strip():
                 st.markdown(f"<div class='dashboard-card'>{UltimateAutomotiveAI.analiz_et(sorgu).replace(chr(10), '<br>')}</div>", unsafe_allow_html=True)
 
-    # 5. MÜHENDİSLİK HESAPLAMA MERKEZİ
+    # 6. MÜHENDİSLİK HESAPLAMA MERKEZİ
     elif sekme == "🧮 Mühendislik Hesaplama Merkezi":
         st.markdown("""<div class="dashboard-card"><h3>🧮 Mühendislik Hesaplama Merkezi</h3></div>""", unsafe_allow_html=True)
         tab_hp, tab_tuketim = st.tabs(["⚡ HP / kW Dönüştürücü", "⛽ Yakıt Tüketim Maliyeti"])
@@ -378,7 +760,7 @@ else:
             toplam_tutar = toplam_litre * yakit_fiyat
             st.info(f"Toplam Tüketim: **{toplam_litre:.2f} Litre** | Tahmini Seyahat Maliyeti: **{toplam_tutar:,.2f} TL**")
 
-    # 6. ARAÇ KARŞILAŞTIRMA & 0-100 SİMÜLASYON
+    # 7. ARAÇ KARŞILAŞTIRMA & 0-100 SİMÜLASYON
     elif sekme == "⚖️ Araç Karşılaştırma & 0-100 Simülasyon":
         st.markdown("""<div class="dashboard-card"><h3>⚖️ Profesyonel Araç Karşılaştırma & 0-100 Simülasyonu</h3></div>""", unsafe_allow_html=True)
         col_arac1, col_arac2 = st.columns(2)
@@ -393,7 +775,6 @@ else:
             a2_hp = st.number_input("Güç (HP):", 50, 1000, 110, key="h2")
             a2_agirlik = st.number_input("Araç Ağırlığı (kg):", 700, 3000, 1300, key="ag2")
         if st.button("Performansları Kıyasla", use_container_width=True):
-            # Basit fiziksel oran hesaplamaları (Güç/Ağırlık oranı bazlı tahmini 0-100)
             oran1 = a1_hp / a1_agirlik
             oran2 = a2_hp / a2_agirlik
             tahmini_hiz1 = max(4.5, 14.5 - (oran1 * 12))
@@ -408,7 +789,7 @@ else:
             kazanan = a1_ad if tahmini_hiz1 < tahmini_hiz2 else a2_ad
             st.success(f"🏁 **Simülasyon Sonucu:** Güç-ağırlık oranına göre **{kazanan}** kalkışlarda ve ivmelenmede daha avantajlı görünmektedir.")
 
-    # 7. MALİYET & BAKIM TAKİP
+    # 8. MALİYET & BAKIM TAKİP
     elif sekme == "💰 Maliyet & Bakım Takip":
         st.markdown("""<div class="dashboard-card"><h3>💰 Araç Masraf ve Bakım Takip Defteri</h3></div>""", unsafe_allow_html=True)
         col_m1, col_m2 = st.columns(2)
@@ -432,7 +813,10 @@ else:
         st.subheader("📋 Kayıtlı Masraflarınız")
         try:
             with sqlite3.connect("autolab_pro.db", timeout=10) as conn:
-                df_masraf = pd.read_sql_query(f"SELECT arac_model, masraf_turu, tutar, aciklama, tarih FROM arac_masraflari WHERE kullanici = '{st.session_state.aktif_kullanici}'", conn)
+                df_masraf = pd.read_sql_query(
+                    "SELECT arac_model, masraf_turu, tutar, aciklama, tarih FROM arac_masraflari WHERE kullanici = ?",
+                    conn, params=(st.session_state.aktif_kullanici,)
+                )
                 if not df_masraf.empty:
                     st.dataframe(df_masraf, use_container_width=True)
                     toplam_harcama = df_masraf["tutar"].sum()
@@ -441,7 +825,7 @@ else:
                     st.warning("Henüz kayıtlı bir masrafınız bulunmuyor.")
         except Exception: pass
 
-    # 8. AKARYAKIT & YOL MALİYET SİMÜLATÖRÜ (YENİ EKLENEN AKTİF MODÜL)
+    # 9. AKARYAKIT & YOL MALİYET SİMÜLATÖRÜ
     elif sekme == "⛽ Akaryakıt & Yol Maliyet Simülatörü":
         st.markdown("""<div class="dashboard-card"><h3>⛽ Akaryakıt & Güzergah Maliyet Simülatörü</h3></div>""", unsafe_allow_html=True)
         col_y1, col_y2 = st.columns(2)
@@ -457,7 +841,7 @@ else:
             toplam_maliyet = harcanan_lt * birim_fiyat
             st.success(f"🎯 **Simülasyon Sonucu:** {mesafe_km} KM yol için harcanacak toplam yakıt **{harcanan_lt:.1f} Litre**, toplam seyahat maliyeti ise **{toplam_maliyet:,.2f} TL** olacaktır.")
 
-    # 9. AKILLI AĞIR BAKIM & PARÇA ÖMRÜ TAKİPÇİSİ (YENİ EKLENEN AKTİF MODÜL)
+    # 10. AKILLI AĞIR BAKIM & PARÇA ÖMRÜ TAKİPÇİSİ
     elif sekme == "🛠️ Akıllı Ağır Bakım & Parça Ömrü Takipçisi":
         st.markdown("""<div class="dashboard-card"><h3>🛠️ Akıllı Ağır Bakım & Parça Ömrü Takipçisi</h3></div>""", unsafe_allow_html=True)
         arac_km_durumu = st.number_input("Aracınızın Güncel Kilometresi:", 0, 600000, 125000)
@@ -469,19 +853,17 @@ else:
             balata_fark = arac_km_durumu - son_balata_km
             
             st.markdown("---")
-            # Triger Kontrolü (Genel ortalama 80.000 - 100.000 KM)
             if triger_fark >= 80000:
                 st.error(f"⚠ **TRİGER SETİ DEĞİŞİM ZAMANI GELDİ!** (Son değişimden bu yana {triger_fark:,} KM yapılmış. Kopma riski taşır!)")
             else:
                 st.success(f"✅ **Triger Seti Durumu İyi:** Kalan tahmini ömür yaklaşık {80000 - triger_fark:,} KM.")
                 
-            # Balata Kontrolü (Genel ortalama 35.000 - 45.000 KM)
             if balata_fark >= 35000:
                 st.warning(f"🔧 **Fren Balataları Kontrol Edilmeli!** (Son değişimden bu yana {balata_fark:,} KM yapılmış.)")
             else:
                 st.info(f"✔ **Fren Balataları Normal:** Yaklaşık {35000 - balata_fark:,} KM daha idare eder.")
 
-    # 10. MİLİMETRİK JANT & LASTİK SAPMA HESAPLAYICI (YENİ EKLENEN AKTİF MODÜL)
+    # 11. MİLİMETRİK JANT & LASTİK SAPMA HESAPLAYICI
     elif sekme == "🛞 Milimetrik Jant & Lastik Sapma Hesaplayıcı":
         st.markdown("""<div class="dashboard-card"><h3>🛞 Milimetrik Jant ve Lastik Çap Sapma Hesaplayıcı</h3></div>""", unsafe_allow_html=True)
         col_j1, col_j2 = st.columns(2)
@@ -507,7 +889,7 @@ else:
             else:
                 st.error(f"⚠ Çap farkı **% {sapma_yuzde:.2f}**. Tolerans sınırını aştığı için kilometre saatinizi, yakıt tüketim ölçümünüzü ve frenajı olumsuz etkiler!")
 
-    # 11. PERPLEXITY AI TARAYICI & GÖRÜNÜM
+    # 12. PERPLEXITY AI TARAYICI & GÖRÜNÜM
     elif sekme == "🌐 Perplexity AI Tarayıcı & Görünüm":
         st.markdown("""<div class="dashboard-card"><h3>🌐 Perplexity AI - Entegre Arayüz</h3></div>""", unsafe_allow_html=True)
         perplexity_html_kodu = """
@@ -544,7 +926,7 @@ else:
         """
         components.html(perplexity_html_kodu, height=400, scrolling=True)
 
-    # 12. ŞİFREMİ GÜNCELLE
+    # 13. ŞİFREMİ GÜNCELLE
     elif sekme == "⚙️ Şifremi Güncelle":
         st.markdown("""<div class="dashboard-card"><h3>⚙️ Kullanıcı Şifre Güncelleme</h3></div>""", unsafe_allow_html=True)
         m_sifre = st.text_input("Mevcut Şifre:", type="password")
@@ -555,7 +937,7 @@ else:
             else:
                 st.error("Lütfen alanları eksiksiz doldurun.")
 
-    # 13. ADMIN PANELİ
+    # 14. ADMIN PANELİ
     elif sekme == "🛡️ Admin Paneli" and st.session_state.is_admin:
         st.markdown("""<div class="dashboard-card"><h3>🛡️ Sistem Yönetici Paneli</h3></div>""", unsafe_allow_html=True)
         try:
