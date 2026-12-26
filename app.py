@@ -4,6 +4,7 @@ import os
 import re
 import shutil
 import sqlite3
+from urllib.parse import quote_plus
 import pandas as pd
 import requests
 import streamlit as st
@@ -13,6 +14,78 @@ import streamlit.components.v1 as components
 st.set_page_config(
     page_title="AUTO-LAB AI Search", page_icon="🔎", layout="centered"
 )
+
+# --- REFERANS OTOMOTİV WEB SİTELERİ ---
+AUTOMOTIVE_SOURCES = [
+    {
+        "name": "CarComplaints",
+        "domain": "carcomplaints.com",
+        "search_url": "https://www.carcomplaints.com/search/?q={q}",
+        "fetch_direct": True,
+    },
+    {
+        "name": "RepairPal",
+        "domain": "repairpal.com",
+        "search_url": "https://www.google.com/search?q=site:repairpal.com+{q}",
+        "fetch_direct": False,
+    },
+    {
+        "name": "Auto-Data",
+        "domain": "auto-data.net",
+        "search_url": "https://www.google.com/search?q=site:auto-data.net+{q}",
+        "fetch_direct": False,
+    },
+    {
+        "name": "WhatCar",
+        "domain": "whatcar.com",
+        "search_url": "https://www.google.com/search?q=site:whatcar.com+{q}",
+        "fetch_direct": False,
+    },
+    {
+        "name": "HonestJohn",
+        "domain": "honestjohn.co.uk",
+        "search_url": "https://www.google.com/search?q=site:honestjohn.co.uk+{q}",
+        "fetch_direct": False,
+    },
+]
+
+def web_kaynaklarindan_arastir(soru: str) -> dict:
+    """Referans otomotiv siteleri için arama URL'leri üretir ve erişilebilen sayfalardan kısa özet çeker."""
+    q_enc = quote_plus(soru.strip())
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+    }
+    kaynaklar = []
+    ozet_satirlari = []
+
+    for src in AUTOMOTIVE_SOURCES:
+        url = src["search_url"].format(q=q_enc)
+        kaynaklar.append({"name": src["name"], "domain": src["domain"], "url": url})
+
+        if src.get("fetch_direct"):
+            try:
+                resp = requests.get(url, headers=headers, timeout=8)
+                if resp.status_code == 200 and resp.text:
+                    title_match = re.search(r"<title>(.*?)</title>", resp.text, re.S | re.I)
+                    title = re.sub(r"\s+", " ", title_match.group(1)).strip() if title_match else ""
+                    snippets = re.findall(r"<li[^>]*>(.*?)</li>", resp.text, re.S | re.I)
+                    temiz_snippets = []
+                    for s in snippets[:4]:
+                        txt = re.sub(r"<[^>]+>", " ", s)
+                        txt = re.sub(r"\s+", " ", txt).strip()
+                        if len(txt) > 25:
+                            temiz_snippets.append(txt[:180])
+                    if title or temiz_snippets:
+                        ozet_satirlari.append(
+                            f"[{src['name']}] {title} | " + " / ".join(temiz_snippets)
+                        )
+            except Exception:
+                pass
+
+    return {
+        "kaynaklar": kaynaklar,
+        "baglam_metni": "\n".join(ozet_satirlari),
+    }
 
 # --- GEMINI API AYARI ---
 def get_gemini_api_key() -> str:
@@ -24,7 +97,7 @@ def get_gemini_api_key() -> str:
         pass
     return os.environ.get("GEMINI_API_KEY", "").strip()
 
-def yapay_zekaya_sor(soru: str, yerel_baglam: str = "") -> str:
+def yapay_zekaya_sor(soru: str, yerel_baglam: str = "", web_baglam: str = "") -> str:
     api_key = get_gemini_api_key()
     if not api_key:
         return ""
@@ -33,12 +106,21 @@ def yapay_zekaya_sor(soru: str, yerel_baglam: str = "") -> str:
         "https://generativelanguage.googleapis.com/v1beta/models/"
         f"gemini-2.5-flash:generateContent?key={api_key}"
     )
-    prompt = soru
+
+    baglam_bloklari = []
     if yerel_baglam:
-        prompt = (
-            f"Kullanıcı sorusu: {soru}\n\n"
-            f"Yerel veritabanı referansı (varsa kullan, eksikleri tamamla):\n{yerel_baglam}"
-        )
+        baglam_bloklari.append(f"Yerel veritabanı:\n{yerel_baglam}")
+    if web_baglam:
+        baglam_bloklari.append(f"Web kaynaklarından çekilen özet:\n{web_baglam}")
+    baglam_bloklari.append(
+        "Referans siteler: CarComplaints, RepairPal, Auto-Data, WhatCar, HonestJohn."
+    )
+
+    prompt = (
+        f"Kullanıcı sorusu: {soru}\n\n"
+        + "\n\n".join(baglam_bloklari)
+        + "\n\nKronik sorunları, olası arızaları, avantajları ve dezavantajları net şekilde özetle."
+    )
 
     payload = {
         "systemInstruction": {
@@ -283,20 +365,31 @@ with st.form("ai_form", clear_on_submit=False):
 
 if gonder and soru.strip():
     q = soru.strip()
-    baglam = yerel_baglam_topla(q)
-    with st.spinner("Yapay zeka cevaplıyor..."):
-        ai_yanit = yapay_zekaya_sor(q, baglam)
+    yerel_baglam = yerel_baglam_topla(q)
+
+    with st.spinner("Web kaynakları ve yapay zeka taranıyor..."):
+        web_sonuc = web_kaynaklarindan_arastir(q)
+        ai_yanit = yapay_zekaya_sor(q, yerel_baglam, web_sonuc["baglam_metni"])
+
+    link_satirlari = "\n".join(
+        [f"- [{k['name']}]({k['url']})" for k in web_sonuc["kaynaklar"]]
+    )
 
     if ai_yanit:
-        cevap = ai_yanit
-    elif baglam:
-        cevap = f"**Yerel Kayıt (API anahtarı bulunamadı):**\n\n{baglam}"
+        cevap = f"{ai_yanit}\n\n**Kaynaklar:**\n{link_satirlari}"
+    elif yerel_baglam or web_sonuc["baglam_metni"]:
+        parcalar = [p for p in [yerel_baglam, web_sonuc["baglam_metni"]] if p]
+        cevap = (
+            "⚠️ **GEMINI_API_KEY ayarlı değil.** Bulunan yerel/web özeti:\n\n"
+            + "\n\n".join(parcalar)
+            + f"\n\n**Kaynaklar:**\n{link_satirlari}"
+        )
     else:
-        q_enc = requests.utils.quote(q)
         cevap = (
             "⚠️ **GEMINI_API_KEY ayarlı değil.** `.streamlit/secrets.toml` içine `GEMINI_API_KEY` ekle.\n\n"
-            f"- [CarComplaints Arama](https://www.carcomplaints.com/search/?q={q_enc})"
+            f"**Kaynaklar:**\n{link_satirlari}"
         )
+
     st.session_state["son_cevap"] = cevap
 
 if "son_cevap" in st.session_state:
