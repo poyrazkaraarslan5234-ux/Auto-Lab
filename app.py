@@ -61,6 +61,389 @@ except Exception:
     pass
 
 # ======================================================================================
+# --- MODEL BAZLI ARAÇ VERİTABANI (ÖZELLİKLER + KRONİKLER + AVANTAJ + DEZAVANTAJ) ---
+# ======================================================================================
+CAR_DATABASE = {
+    "CIVIC 1.6 IES": {
+        "ad": "Honda Civic 1.6 iES (1998-2001 / EK Kasa)",
+        "anahtar_kelimeler": ["civic 1.6", "1.6 ies", "ies", "honda civic 2001", "ek kasa"],
+        "ozellikler": "1.6L D16Y4/D16V atmosferik benzinli • 120 HP / 145 Nm • 5 ileri manuel veya 4 ileri otomatik • Ön disk/arka kampana (bazı paketlerde disk) • Çift salıncaklı ön süspansiyon.",
+        "avantajlar": [
+            "Motoru ve mekaniği aşırı dayanıklı, düzenli yağ bakımıyla çok yüksek km görür",
+            "Yol tutuşu ve modifiye (coilover, egzoz, jant) kültürü çok güçlü",
+            "Türkiye'de ikinci el piyasası hızlı, parça ve usta bolluğu yüksek",
+        ],
+        "dezavantajlar": [
+            "Yalıtım zayıf (yüksek hızda yol ve rüzgar sesi içeri girer)",
+            "Yaşı gereği arka çamurluk ve taban sacında paslanma riski",
+            "Fren performansı modern araçlara göre sınırlı",
+        ],
+        "kronikler": [
+            "Arka çamurluk ağızlarında çürüme/pas",
+            "Distribütör ve ateşleme modülü arızaları",
+            "Alt takım burçları ve direksiyon kutusunda boşluk/ses",
+            "LPG'li araçlarda supap ayarı ihtiyacı",
+        ],
+        "puan": 84,
+    },
+    "CIVIC": {
+        "ad": "Honda Civic (Genel / FC5 - FE1 - FD6)",
+        "anahtar_kelimeler": ["civic", "fc5", "fd6", "fe1"],
+        "ozellikler": "1.5 VTEC Turbo (182 HP) veya 1.6 i-VTEC (125 HP) / LPG • CVT otomatik veya 6 ileri manuel.",
+        "avantajlar": [
+            "Motor ömrü çok uzun ve sorunsuz",
+            "Geniş iç hacim ve yüksek ikinci el değeri",
+            "Fabrikasyon LPG (Eco) uyumu yüksek",
+        ],
+        "dezavantajlar": [
+            "CVT şanzıman performans hissiyatı törpüler, yağ bakımı ihmal edilmez",
+            "Yalıtım rakiplerine göre orta seviyede",
+        ],
+        "kronikler": [
+            "FC5 kasada C sütunu göçük şikayetleri",
+            "Klima kondenseri (gaz kaçağı) arızaları",
+            "Multimedya ekranında donma",
+        ],
+        "puan": 88,
+    },
+    "DOBLO 1.6": {
+        "ad": "Fiat Doblo 1.6 MultiJet",
+        "anahtar_kelimeler": ["doblo 1.6", "doblo 2011", "doblo"],
+        "ozellikler": "1.6L MultiJet turbo dizel • 105-120 HP / 290-320 Nm • 6 ileri manuel • Bağımsız arka süspansiyon (Bi-link) • Geniş bagaj/taşıma hacmi.",
+        "avantajlar": [
+            "Torku çok güçlü, yüklü halde bile yokuşta bayılmaz",
+            "Parça ucuz, her şehirde ustası var",
+            "Aile ve ticari kullanım için çok geniş iç hacim",
+        ],
+        "dezavantajlar": [
+            "Yüksek hızda rüzgar sesi ve yan rüzgardan etkilenme",
+            "İç mekan sert plastik ağırlıklı",
+            "Kamyonet ruhsatlı modellerde her yıl muayene ve hız sınırı dezavantajı",
+        ],
+        "kronikler": [
+            "DPF ve EGR tıkanıklığı (özellikle şehir içi kullanımda)",
+            "Enjektör pulları/kaçakları ve ısıtma bujisi arızaları",
+            "Turbo hortumu yırtılması ve yağ terlemesi",
+            "Kızdırma beyni ve ön takım burç sesleri",
+        ],
+        "puan": 83,
+    },
+    "EGEA": {
+        "ad": "Fiat Egea (1.3 / 1.6 MultiJet & 1.4 Fire)",
+        "anahtar_kelimeler": ["egea", "tipo"],
+        "ozellikler": "1.4 Fire (95 HP), 1.3 MultiJet (95 HP), 1.6 MultiJet (120-130 HP) • Manuel veya DCT otomatik.",
+        "avantajlar": [
+            "Fiyat/performans ve bakım maliyeti açısından Türkiye'nin en mantıklı araçlarından biri",
+            "MultiJet motorlar ekonomik ve uzun ömürlü",
+            "İkinci elde çok hızlı alınıp satılır",
+        ],
+        "dezavantajlar": [
+            "1.4 Fire atmosferik motor rampada ve yüklü halde hantal kalır",
+            "Yalıtım ve trim kalitesi sınıfının gerisinde",
+        ],
+        "kronikler": [
+            "1.4 Fire motorda yağ eksiltme şikayetleri",
+            "1.3 MultiJet'te soğukta zincir sesi ve DPF tıkanıklığı",
+            "Multimedya ekranı/geri görüş kamerası donmaları",
+            "Ön takım Z-rot ve amortisör takozu sesleri",
+        ],
+        "puan": 82,
+    },
+    "CLIO": {
+        "ad": "Renault Clio (4 / 5 - 0.9 TCe / 1.0 TCe / 1.5 dCi)",
+        "anahtar_kelimeler": ["clio", "clio 4", "clio 5"],
+        "ozellikler": "0.9/1.0 TCe turbo benzinli veya 1.5 dCi (K9K) dizel • 5-6 ileri manuel veya EDC/X-Tronic.",
+        "avantajlar": [
+            "Yakıt tüketimi çok düşük (özellikle 1.5 dCi)",
+            "Şehir içi park ve manevra kabiliyeti yüksek",
+            "Parça ve servis erişimi kolay",
+        ],
+        "dezavantajlar": [
+            "Arka diz mesafesi ve bagaj hacmi sınırlı",
+            "Clio 4'te rüzgar sesi 110 km/s üstünde belirgin",
+        ],
+        "kronikler": [
+            "EDC şanzımanda kavrama ve beyin arızaları",
+            "Kapı/fitil rüzgar sesi ve trim tıkırtıları",
+            "1.5 dCi'de EGR/DPF tıkanması",
+        ],
+        "puan": 81,
+    },
+    "MEGANE": {
+        "ad": "Renault Megane (3 / 4 - 1.5 dCi / 1.3 TCe)",
+        "anahtar_kelimeler": ["megane", "megane 4", "megane 3"],
+        "ozellikler": "1.5 dCi / 1.5 Blue dCi (110-115 HP) veya 1.3 TCe (140 HP) • Manuel veya EDC otomatik.",
+        "avantajlar": [
+            "1.3 TCe motor hem çok seri hem de verimli",
+            "Geniş bagaj (Sedan) ve dengeli konfor",
+            "Piyasası çok güçlü",
+        ],
+        "dezavantajlar": [
+            "Arka torsiyon süspansiyon bozuk yolda sert tepki verebilir",
+            "R-Link ekranı bazı modellerde yavaş kalabilir",
+        ],
+        "kronikler": [
+            "EDC şanzıman kavrama/volan aşınması",
+            "Termostat gövdesi (1.3 TCe) çatlama/su eksiltme riski",
+            "Amortisör ve ön takımdan gelen gıcırtılar",
+        ],
+        "puan": 84,
+    },
+    "COROLLA": {
+        "ad": "Toyota Corolla (1.6 / 1.5 / 1.8 Hybrid / 1.4 D-4D)",
+        "anahtar_kelimeler": ["corolla"],
+        "ozellikler": "1.5/1.6 atmosferik, 1.8 Hybrid (122-140 HP) veya 1.4 D-4D dizel • e-CVT / Multidrive S / Manuel.",
+        "avantajlar": [
+            "Sanayiye en az uğrayan modellerden biri",
+            "1.8 Hybrid şehir içinde çok düşük yakıt yakar",
+            "İkinci el değer kaybı çok düşük",
+        ],
+        "dezavantajlar": [
+            "Yüksek devirde CVT şanzıman motor sesini kabine verir",
+            "İç mekan tasarımı ve multimedya rakiplerine göre sade",
+        ],
+        "kronikler": [
+            "1.4 D-4D motorlarda yağ eksiltme (bazı yıllar) ve DPF tıkanıklığı",
+            "Fren balatası/disk erken aşınması (yoğun şehir içi kullanımda)",
+            "İzolasyon eksikliği (yol sesi)",
+        ],
+        "puan": 92,
+    },
+    "GOLF": {
+        "ad": "Volkswagen Golf (6 / 7 / 7.5 / 8 - TSI / TDI)",
+        "anahtar_kelimeler": ["golf", "golf 7", "golf 8"],
+        "ozellikler": "1.0/1.4/1.5 TSI benzinli veya 1.6 TDI dizel • Manuel veya 7 ileri DSG (kuru kavrama).",
+        "avantajlar": [
+            "Sınıfında referans alınan yalıtım, yol tutuş ve iç malzeme kalitesi",
+            "Ergonomik sürüş pozisyonu ve güçlü ikinci el değeri",
+        ],
+        "dezavantajlar": [
+            "DSG kuru kavrama şanzıman yoğun trafikte masraf çıkarabilir",
+            "Yetkili servis ve yedek parça fiyatları yüksek",
+        ],
+        "kronikler": [
+            "DSG mekatronik ve kavrama arızası",
+            "TSI motorlarda plastik su pompası/termostat kaçağı",
+            "Eski nesil 1.4 TSI'de zincir uzaması ve yağ yakma",
+            "Golf 8'de dokunmatik multimedya ve sensör yazılım hataları",
+        ],
+        "puan": 86,
+    },
+    "PASSAT": {
+        "ad": "Volkswagen Passat (B7 / B8 - 1.4/1.5 TSI & 1.6/2.0 TDI)",
+        "anahtar_kelimeler": ["passat", "b8", "b7"],
+        "ozellikler": "1.4/1.5 TSI (150 HP), 1.6 TDI (120 HP), 2.0 TDI (150-190 HP) • Manuel veya DSG.",
+        "avantajlar": [
+            "Çok geniş arka diz mesafesi ve bagaj hacmi",
+            "Uzun yolda üst düzey konfor ve oturaklılık",
+            "Türkiye'de yüksek prestij ve hızlı satış",
+        ],
+        "dezavantajlar": [
+            "Şehir içinde büyük boyut nedeniyle park zorluğu",
+            "Bakım ve kaporta parçası pahalı",
+        ],
+        "kronikler": [
+            "DSG kavrama ve mekatronik kart arızası",
+            "1.6 TDI'de devridaim/su pompası sızıntısı ve EGR",
+            "Cam tavan (sunroof) su tahliye tıkanıklığı ve perde arızası",
+            "Trim sesleri (ön göğüs ve kapı içleri)",
+        ],
+        "puan": 85,
+    },
+    "POLO": {
+        "ad": "Volkswagen Polo (1.0 / 1.2 / 1.4 TSI & 1.6 TDI)",
+        "anahtar_kelimeler": ["polo"],
+        "ozellikler": "1.0/1.2/1.4 TSI veya 1.4/1.6 TDI • Manuel veya DSG.",
+        "avantajlar": [
+            "Sağlam kasa hissi ve iyi yol tutuşu",
+            "Şehir içi pratik boyut ve kolay satılabilirlik",
+        ],
+        "dezavantajlar": [
+            "Arka yaşam alanı dar",
+            "Donanım paketleri genelde boş gelir",
+        ],
+        "kronikler": [
+            "DSG şanzıman titremesi ve mekatronik",
+            "1.2 TSI'de zincir/gergi ve buji-bobin sorunları",
+            "Su pompası kaçağı",
+        ],
+        "puan": 82,
+    },
+    "FOCUS": {
+        "ad": "Ford Focus (Mk3 / Mk3.5 / Mk4 - TDCi / EcoBoost / Ti-VCT)",
+        "anahtar_kelimeler": ["focus"],
+        "ozellikler": "1.5/1.6 TDCi dizel, 1.0 EcoBoost turbo veya 1.5/1.6 Ti-VCT atmosferik • Manuel veya otomatik.",
+        "avantajlar": [
+            "Sınıfının en iyi sürüş dinamikleri ve direksiyon tepkisi",
+            "Bağımsız arka süspansiyon ile güvenli yol tutuşu",
+        ],
+        "dezavantajlar": [
+            "İç hacim ve bagaj rakiplerine göre biraz dar",
+            "PowerShift (DPS6) otomatik şanzıman sorunlu olabilir",
+        ],
+        "kronikler": [
+            "1.0 EcoBoost'ta yağ içinde çalışan triger (wet belt) riski",
+            "PowerShift şanzımanda kavrama ve TCM modülü arızası",
+            "Direksiyon kutusu tıkırtısı",
+        ],
+        "puan": 80,
+    },
+    "320I": {
+        "ad": "BMW 3 Serisi (F30 / G20 - 320i / 320d)",
+        "anahtar_kelimeler": ["320i", "320d", "f30", "g20", "bmw 3"],
+        "ozellikler": "Arkadan itiş (RWD) • ZF 8 ileri otomatik şanzıman • 1.6/2.0 turbo benzinli veya 2.0 dizel.",
+        "avantajlar": [
+            "ZF 8 şanzıman sınıfının en sorunsuz ve hızlı otomatiklerinden biri",
+            "Üstün sürüş keyfi ve ağırlık dağılımı",
+            "Modifiye ve donanım çeşitliliği yüksek",
+        ],
+        "dezavantajlar": [
+            "Bakım, sigorta ve parça maliyetleri yüksek",
+            "İkinci elde yıpranmış/kötü kullanılmış araç sayısı fazla",
+        ],
+        "kronikler": [
+            "F30 N13/N20 motorlarda su eksiltme, yağ sızıntısı ve zincir gergisi",
+            "N47 dizelde arkadaki triger zinciri kopma riski",
+            "Kapı kolu iç plastiklerinin erimesi",
+        ],
+        "puan": 81,
+    },
+    "C200": {
+        "ad": "Mercedes-Benz C Serisi (W204 / W205 - C180 / C200)",
+        "anahtar_kelimeler": ["c180", "c200", "w204", "w205", "mercedes c"],
+        "ozellikler": "1.6/1.5/2.0 benzinli veya 1.6/2.2 dizel • 7G-Tronic / 9G-Tronic otomatik.",
+        "avantajlar": [
+            "Üst düzey marka prestiji ve güvenlik",
+            "Konforlu uzun yol sürüşü",
+        ],
+        "dezavantajlar": [
+            "Yetkili servis ve parça fiyatları çok yüksek",
+            "Arka diz mesafesi E sınıfına göre sınırlı",
+        ],
+        "kronikler": [
+            "W204/W205'te cam tavan/sunroof ray kırılması ve rüzgar sesi",
+            "Elektronik el freni ve park sensörü hataları",
+            "1.6 benzinli motorlarda termostat/su pompası kaçakları",
+        ],
+        "puan": 83,
+    },
+    "ASTRA": {
+        "ad": "Opel Astra (J / K - 1.3/1.6 CDTI & 1.4 Turbo)",
+        "anahtar_kelimeler": ["astra", "astra j", "astra k"],
+        "ozellikler": "1.4 Turbo (140 HP) veya 1.3/1.6 CDTI dizel • 6 ileri manuel/otomatik.",
+        "avantajlar": [
+            "Ağır ve oturaklı şasi hissi",
+            "Fiyat/donanım dengesi iyi",
+        ],
+        "dezavantajlar": [
+            "Ağırlığı nedeniyle 1.4 Turbo şehir içinde fazla yakabilir",
+            "LPG uyumu hassastır (çelik supap gerekebilir)",
+        ],
+        "kronikler": [
+            "1.4 Turbo'da termostat, genleşme kabı ve su kaçağı",
+            "1.6 CDTI'de soğuk çalışmada zincir sesi",
+            "Ateşleme bobini ve subap kapağı (PCV) arızaları",
+        ],
+        "puan": 77,
+    },
+    "I20": {
+        "ad": "Hyundai i20 (1.2 / 1.4 MPI & 1.0 T-GDi)",
+        "anahtar_kelimeler": ["i20", "hyundai i20"],
+        "ozellikler": "1.2/1.4 atmosferik benzinli veya 1.0 turbo • Manuel, tork konvertörlü otomatik veya DCT.",
+        "avantajlar": [
+            "Bakım maliyeti düşük, sağlam mekanik",
+            "Şehir içi kullanım ve genç sürücüler için ideal",
+        ],
+        "dezavantajlar": [
+            "1.4 otomatik (4/6 ileri) şehir içinde fazla yakar",
+            "İç mekanda sert plastik fazla",
+        ],
+        "kronikler": [
+            "Direksiyon kolonundan gelen tıkırtı (MDPS kaplin)",
+            "DCT şanzımanlı versiyonlarda ısınma/titreme",
+            "Ön takımda amortisör takozu sesi",
+        ],
+        "puan": 83,
+    },
+    "LEON": {
+        "ad": "Seat Leon (Mk3 / Mk4 - 1.2/1.4/1.5 TSI & 1.6 TDI)",
+        "anahtar_kelimeler": ["leon", "seat leon"],
+        "ozellikler": "Golf ile aynı MQB platform • TSI benzinli veya TDI dizel • Manuel/DSG.",
+        "avantajlar": [
+            "Sportif tasarım ve Golf'e göre daha uygun fiyat",
+            "Güçlü modifiye ve topluluk desteği",
+        ],
+        "dezavantajlar": [
+            "Yalıtım Golf kadar iyi değil",
+            "FR pakette sert süspansiyon konforu azaltır",
+        ],
+        "kronikler": [
+            "DSG mekatronik/kavrama arızası",
+            "Su pompası/devridaim kaçağı",
+            "Kapı içlerinden gelen trim sesleri",
+        ],
+        "puan": 84,
+    },
+    "OCTAVIA": {
+        "ad": "Skoda Octavia (1.0/1.5 e-TEC / 1.6 TDI)",
+        "anahtar_kelimeler": ["octavia"],
+        "ozellikler": "VW MQB platformu • Liftback geniş bagaj (600L+) • TSI/TDI • DSG/Manuel.",
+        "avantajlar": [
+            "Sınıfındaki en geniş bagaj ve iç hacim",
+            "Konforlu ve mantıklı aile aracı",
+        ],
+        "dezavantajlar": [
+            "DSG bakım maliyeti",
+            "Multimedya/yazılım (özellikle yeni kasada) bazen hata verir",
+        ],
+        "kronikler": [
+            "DSG kavrama ve mekatronik",
+            "Su pompası sızıntısı",
+            "Sensör/ekran yazılım donmaları",
+        ],
+        "puan": 86,
+    },
+    "DUSTER": {
+        "ad": "Dacia Duster (1.5 dCi / 1.3 TCe / 1.0 ECO-G)",
+        "anahtar_kelimeler": ["duster"],
+        "ozellikler": "4x2 veya 4x4 • Yüksek yerden yükseklik • K9K dizel, 1.3 TCe veya LPG.",
+        "avantajlar": [
+            "Bozuk yol ve hafif arazide çok başarılı",
+            "En ucuz SUV bakım ve parça maliyetleri",
+        ],
+        "dezavantajlar": [
+            "Güvenlik puanları ve yalıtım üst rakiplerden düşük",
+            "Yüksek hızda rüzgar sesi ve yan yatma",
+        ],
+        "kronikler": [
+            "Şanzıman/diferansiyel uğultusu (bazı 4x4'lerde)",
+            "İç trim sesleri ve basit elektronik aksam sorunları",
+            "1.5 dCi'de EGR/DPF",
+        ],
+        "puan": 79,
+    },
+    "QASHQAI": {
+        "ad": "Nissan Qashqai (1.5 dCi / 1.6 dCi / 1.3 DIG-T)",
+        "anahtar_kelimeler": ["qashqai"],
+        "ozellikler": "C-SUV • K9K dizel veya 1.3 turbo benzinli • Manuel veya X-Tronic (CVT).",
+        "avantajlar": [
+            "Yüksek sürüş pozisyonu ve iyi şehir içi ergonomi",
+            "1.5 dCi versiyonu çok ekonomik",
+        ],
+        "dezavantajlar": [
+            "Arka diz mesafesi rakiplerine göre dar",
+            "X-Tronic CVT şanzıman tamir maliyeti yüksek",
+        ],
+        "kronikler": [
+            "X-Tronic CVT şanzıman arızaları",
+            "1.2 DIG-T motorlarda yağ yakma ve zincir sorunu",
+            "Akü çabuk bitme şikayetleri",
+        ],
+        "puan": 80,
+    },
+}
+
+# ======================================================================================
 # --- GENİŞLETİLMİŞ MOTOR VERİTABANI (KRONİK SORUNLAR + AVANTAJLAR) ---
 # ======================================================================================
 ENGINE_DATABASE = {
@@ -146,7 +529,7 @@ ENGINE_DATABASE = {
             "2.0 TSI (EA888) güçlü ve tuning'e açık",
         ],
         "sorunlar": [
-            "Zincirli ilk nesillerde (EA111/EA888 Gen1-2) timing zinciri gerdiricisi arızası ÇOK KRİTİK (motor hasarına yol açabilir)",
+            "Zincirli ilk nesillerde (EA111/EA888 Gen1-2) timing zinciri gerdiricisi arızası ÇOK KRİTİK",
             "Yağ tüketimi (özellikle EA888 Gen1/2)",
             "Su pompası (plastik gövdeli) arızaları",
             "Karbon birikintisi (direkt enjeksiyonlu modellerde emme supaplarında)",
@@ -165,7 +548,6 @@ ENGINE_DATABASE = {
             "DPF ve EGR tıkanıklığı (şehir içi kısa mesafede sık görülür)",
             "Enjektör arızaları, yüksek basınç pompası sorunları",
             "Zincirli modellerde triger zinciri uzaması",
-            "Dizelgate (emisyon yazılımı) sonrası bazı modellerde performans/yakıt tüketimi değişkenliği",
         ],
         "bakim_maliyeti": "Orta",
         "puan": 75, "karar": "BAKIM GEÇMİŞİNE BAĞLI, GENEL OLARAK TERCİH EDİLEBİLİR 🟡",
@@ -175,11 +557,11 @@ ENGINE_DATABASE = {
         "tanitim": "Ford'un küçük hacimli turbo benzinli motor ailesi.",
         "avantajlar": ["Hacmine göre güçlü performans", "Hafif ve kompakt"],
         "sorunlar": [
-            "1.0 EcoBoost'ta triger kayışı yağ içinde (wet belt) — zamanla parçalanıp motor bloğunu tıkayabilir, EN KRİTİK SORUN",
+            "1.0 EcoBoost'ta triger kayışı yağ içinde (wet belt) — zamanla parçalanıp motoru tıkayabilir",
             "Soğutma suyu silindire sızıntısı (bazı 1.6 EcoBoost modellerinde)",
             "Turbo erken arızası",
         ],
-        "bakim_maliyeti": "Orta-Yüksek (wet belt değişimi pahalı ve zamanında yapılmazsa motor gider)",
+        "bakim_maliyeti": "Orta-Yüksek",
         "puan": 55, "karar": "1.0 ECOBOOST'TA WET BELT DEĞİŞİM GEÇMİŞİ ŞART, YOKSA RİSKLİ 🔴",
     },
     "TDCI": {
@@ -187,7 +569,7 @@ ENGINE_DATABASE = {
         "tanitim": "Ford'un PSA ile ortak geliştirdiği yaygın dizel motor ailesi.",
         "avantajlar": ["İyi yakıt ekonomisi", "Geniş servis ve parça ağı"],
         "sorunlar": [
-            "Triger kayışı su pompasıyla birlikte döner, zamanında değişmezse kopma riski",
+            "Triger kayışı/su pompası zamanında değişmezse kopma riski",
             "DPF tıkanıklığı",
             "Enjektör arızaları",
         ],
@@ -223,10 +605,10 @@ ENGINE_DATABASE = {
         "tanitim": "Hyundai-Kia grubunun yaygın dizel motor ailesi.",
         "avantajlar": [
             "Genel olarak dayanıklı ve bakım maliyeti makul",
-            "Uzun garanti süreleri (Hyundai/Kia fabrika garantisi)",
+            "Uzun garanti süreleri",
         ],
         "sorunlar": [
-            "DPF tıkanıklığı (şehir içi kullanımda)",
+            "DPF tıkanıklığı",
             "Enjektör arızaları",
             "Bazı 1.6 CRDi modellerinde zincir gerdirici sesleri",
         ],
@@ -235,10 +617,10 @@ ENGINE_DATABASE = {
     },
     "OM651": {
         "ad": "Mercedes OM651 (2.2L Dizel)",
-        "tanitim": "Mercedes'in yaygın 4 silindirli common-rail dizel motoru (C/E/Vito/Sprinter).",
+        "tanitim": "Mercedes'in yaygın 4 silindirli common-rail dizel motoru.",
         "avantajlar": ["Sağlam blok yapısı, yüksek kilometre potansiyeli", "Güçlü tork"],
         "sorunlar": [
-            "Enjektör somunlarında (kafa) kırılma riski (yanlış işçilikte)",
+            "Enjektör somunlarında kırılma riski",
             "Vakum pompası arızaları",
             "DPF/EGR tıkanıklığı",
         ],
@@ -247,115 +629,75 @@ ENGINE_DATABASE = {
     },
     "D4D": {
         "ad": "Toyota D-4D (1.4 / 2.0 / 2.2 Dizel)",
-        "tanitim": "Toyota'nın efsanevi güvenilirlikteki dizel motor ailesi.",
+        "tanitim": "Toyota'nın güvenilir dizel motor ailesi.",
         "avantajlar": [
-            "Otomotiv sektöründe güvenilirlik standardı kabul edilir",
             "Çok düşük arıza oranı, yüksek km'lere rahatlıkla çıkar",
             "Yeniden satış değeri yüksek",
         ],
-        "sorunlar": ["DPF tıkanıklığı (şehir içi kullanımda)", "Parça fiyatları marka primi nedeniyle biraz yüksek"],
-        "bakim_maliyeti": "Orta (parça pahalı ama arıza az)",
+        "sorunlar": ["DPF tıkanıklığı", "Parça fiyatları marka primi nedeniyle yüksek"],
+        "bakim_maliyeti": "Orta",
         "puan": 93, "karar": "GÖNÜL RAHATLIĞIYLA TERCİH EDİLEBİLİR 🟢",
     },
     "HYBRID": {
         "ad": "Toyota/Lexus Hybrid Sistemi (THS)",
         "tanitim": "Planet dişli tabanlı, kavramasız hibrit güç aktarma sistemi.",
         "avantajlar": [
-            "Son derece düşük arıza oranı, 20+ yıl saha tecrübesi var",
+            "Son derece düşük arıza oranı",
             "Şehir içinde çok düşük yakıt tüketimi",
             "Hibrit batarya genelde 300.000+ km dayanır",
-            "Fren balata/disk ömrü rejeneratif fren sayesinde uzun",
         ],
-        "sorunlar": ["Batarya değişimi gerekirse maliyetli olabilir (ama nadir)", "Otoyolda yakıt avantajı şehir içine göre azalır"],
+        "sorunlar": ["Batarya değişimi gerekirse maliyetli olabilir (nadir)", "Otoyolda yakıt avantajı azalır"],
         "bakim_maliyeti": "Düşük",
         "puan": 95, "karar": "GÖNÜL RAHATLIĞIYLA TERCİH EDİLEBİLİR 🟢",
     },
 }
 
 BRAND_DATABASE = {
-    "TOYOTA": {
-        "avantajlar": ["Sektörün en güvenilir markalarından biri", "Çok yüksek ikinci el değeri", "Düşük arıza oranı", "Geniş servis ağı"],
-        "dezavantajlar": ["Parça/işçilik fiyatları bazı rakiplere göre yüksek", "Tasarım bazı modellerde muhafazakar kalabiliyor"],
-        "guvenilirlik": 93,
-    },
-    "HONDA": {
-        "avantajlar": ["Dayanıklı ve uzun ömürlü motorlar", "Sportif sürüş karakteri", "İyi yakıt ekonomisi"],
-        "dezavantajlar": ["Bazı modellerde şanzıman (CVT) ömrü tartışmalı", "Servis ağı bazı şehirlerde sınırlı"],
-        "guvenilirlik": 88,
-    },
-    "RENAULT": {
-        "avantajlar": ["Türkiye'de üretim/parça/servis avantajı", "Uygun bakım maliyeti", "K9K dizel motoru çok dayanıklı"],
-        "dezavantajlar": ["Elektronik aksamda zaman zaman arızalar", "İç donanım kalitesi bütçe segmentte sınırlı"],
-        "guvenilirlik": 78,
-    },
-    "VOLKSWAGEN": {
-        "avantajlar": ["Sağlam kasa yapısı ve yol tutuşu", "Kaliteli iç mekan malzemesi", "Geniş model yelpazesi"],
-        "dezavantajlar": ["DSG şanzıman bakım maliyeti yüksek", "Turbo benzinli motorlarda zincir/yağ tüketimi sorunları", "Garanti sonrası parça/işçilik pahalı"],
-        "guvenilirlik": 74,
-    },
-    "BMW": {
-        "avantajlar": ["Güçlü ve dayanıklı motor blokları (özellikle B5x serisi)", "Üstün sürüş dinamikleri", "Prestij ve marka değeri"],
-        "dezavantajlar": ["Bakım ve parça maliyeti yüksek", "Elektronik aksam (iDrive, sensörler) zamanla arızalanabilir", "Yağ tüketimi bazı eski modellerde"],
-        "guvenilirlik": 80,
-    },
-    "MERCEDES": {
-        "avantajlar": ["Sağlam kasa ve güvenlik donanımı", "Konforlu süspansiyon", "Prestij"],
-        "dezavantajlar": ["Garanti sonrası bakım maliyeti çok yüksek", "Bazı modellerde elektronik arızalar", "Hava süspansiyonu pahalı tamir gerektirebilir"],
-        "guvenilirlik": 82,
-    },
-    "FIAT": {
-        "avantajlar": ["Çok düşük parça ve işçilik maliyeti", "Türkiye'de güçlü servis ağı", "MultiJet dizel motoru dayanıklı"],
-        "dezavantajlar": ["Pas/korozyon eğilimi bazı eski modellerde", "İç mekan malzeme kalitesi sınırlı"],
-        "guvenilirlik": 76,
-    },
-    "HYUNDAI": {
-        "avantajlar": ["Uzun fabrika garantisi", "Modern donanım/fiyat dengesi", "CRDi motorlar dayanıklı"],
-        "dezavantajlar": ["İkinci el değer kaybı bazı rakiplere göre hızlı olabilir", "Bazı modellerde DCT şanzıman arızaları"],
-        "guvenilirlik": 83,
-    },
-    "KIA": {
-        "avantajlar": ["Uzun garanti (bazı modellerde 7 yıl)", "İyi donanım/fiyat oranı", "Hyundai ile paylaşılan dayanıklı motorlar"],
-        "dezavantajlar": ["İkinci el değer kaybı", "Bazı modellerde şanzıman titreşimi (DCT)"],
-        "guvenilirlik": 83,
-    },
-    "FORD": {
-        "avantajlar": ["Türkiye'de üretim (Ford Otosan) ve güçlü parça ağı", "Ticari araçlarda (Transit) sektör lideri dayanıklılık"],
-        "dezavantajlar": ["1.0 EcoBoost wet-belt riski", "Bazı modellerde DPS6 çift kavramalı şanzıman sorunları"],
-        "guvenilirlik": 75,
-    },
-    "OPEL": {
-        "avantajlar": ["Konforlu süspansiyon ayarı", "Makul fiyatlı yedek parça"],
-        "dezavantajlar": ["Elektronik aksam arızaları", "Bazı dizel motorlarda triger/enjektör sorunları"],
-        "guvenilirlik": 73,
-    },
-    "PEUGEOT": {
-        "avantajlar": ["Konforlu ve şık iç mekan", "İyi yakıt ekonomisi"],
-        "dezavantajlar": ["Elektronik arızalar (BSI modülü) yaygın şikayet", "FAP/DPF tıkanıklığı"],
-        "guvenilirlik": 72,
-    },
-    "AUDI": {
-        "avantajlar": ["Kaliteli iç mekan ve teknoloji donanımı", "Quattro dört çeker sistemi güvenilir"],
-        "dezavantajlar": ["Garanti sonrası bakım maliyeti çok yüksek", "TSI motorlarda yağ tüketimi/zincir sorunları"],
-        "guvenilirlik": 78,
-    },
-    "DACIA": {
-        "avantajlar": ["Piyasanın en düşük bakım/parça maliyeti", "Basit ve dayanıklı mekanik (Renault ile ortak motorlar)", "Yüksek fiyat/performans"],
-        "dezavantajlar": ["Donanım ve konfor seviyesi sınırlı", "İç mekan malzeme kalitesi mütevazı"],
-        "guvenilirlik": 80,
-    },
-    "SKODA": {
-        "avantajlar": ["VW platformunun avantajlarını daha uygun fiyata sunar", "Geniş iç hacim"],
-        "dezavantajlar": ["VW grubu ortak motor sorunlarını (TSI/TDI) paylaşır", "DSG bakım maliyeti"],
-        "guvenilirlik": 77,
-    },
-    "NISSAN": {
-        "avantajlar": ["Dayanıklı dizel motorlar (K9K ortaklığı)", "SUV modellerinde iyi donanım/fiyat"],
-        "dezavantajlar": ["CVT şanzımanlarda ömür/performans şikayetleri", "Bazı modellerde pas eğilimi"],
-        "guvenilirlik": 77,
-    },
+    "TOYOTA": {"avantajlar": ["Sektörün en güvenilir markalarından biri", "Çok yüksek ikinci el değeri", "Düşük arıza oranı"], "dezavantajlar": ["Parça/işçilik marka primi yüksek", "Muhafazakar tasarım"], "guvenilirlik": 93},
+    "HONDA": {"avantajlar": ["Dayanıklı ve uzun ömürlü motorlar", "Sportif sürüş karakteri"], "dezavantajlar": ["CVT şanzıman ömrü kontrol edilmeli", "Servis ağı bazı şehirlerde sınırlı"], "guvenilirlik": 88},
+    "RENAULT": {"avantajlar": ["Türkiye'de parça/servis avantajı", "Uygun bakım maliyeti", "K9K motoru dayanıklı"], "dezavantajlar": ["Elektronik aksam arızaları", "İç donanım kalitesi bütçe segmentte sınırlı"], "guvenilirlik": 78},
+    "VOLKSWAGEN": {"avantajlar": ["Sağlam kasa yapısı ve yol tutuşu", "Kaliteli iç mekan"], "dezavantajlar": ["DSG bakım maliyeti yüksek", "TSI zincir/yağ tüketimi", "Garanti sonrası parça pahalı"], "guvenilirlik": 74},
+    "BMW": {"avantajlar": ["Güçlü motor blokları", "Üstün sürüş dinamikleri", "Prestij"], "dezavantajlar": ["Bakım ve parça maliyeti yüksek", "Elektronik aksam arızaları"], "guvenilirlik": 80},
+    "MERCEDES": {"avantajlar": ["Sağlam kasa ve güvenlik", "Konforlu süspansiyon", "Prestij"], "dezavantajlar": ["Garanti sonrası bakım maliyeti çok yüksek", "Elektronik arızalar"], "guvenilirlik": 82},
+    "FIAT": {"avantajlar": ["Çok düşük parça ve işçilik maliyeti", "Güçlü servis ağı", "MultiJet dayanıklı"], "dezavantajlar": ["Pas/korozyon eğilimi (eski modellerde)", "İç mekan plastik kalitesi"], "guvenilirlik": 76},
+    "HYUNDAI": {"avantajlar": ["Uzun fabrika garantisi", "Donanım/fiyat dengesi", "CRDi motorlar dayanıklı"], "dezavantajlar": ["DCT şanzıman arızaları", "Değer kaybı bazı rakiplere göre hızlı"], "guvenilirlik": 83},
+    "KIA": {"avantajlar": ["Uzun garanti", "İyi donanım/fiyat oranı"], "dezavantajlar": ["İkinci el değer kaybı", "DCT şanzıman titreşimi"], "guvenilirlik": 83},
+    "FORD": {"avantajlar": ["Türkiye'de üretim ve parça ağı", "Sağlam yol tutuşu"], "dezavantajlar": ["1.0 EcoBoost wet-belt riski", "DPS6 çift kavramalı şanzıman sorunları"], "guvenilirlik": 75},
+    "OPEL": {"avantajlar": ["Konforlu süspansiyon", "Makul parça fiyatı"], "dezavantajlar": ["Elektronik arızalar", "Bazı dizellerde zincir/enjektör"], "guvenilirlik": 73},
+    "PEUGEOT": {"avantajlar": ["Konforlu ve şık iç mekan", "İyi yakıt ekonomisi"], "dezavantajlar": ["Elektronik arızalar (BSI modülü)", "FAP/DPF tıkanıklığı"], "guvenilirlik": 72},
+    "AUDI": {"avantajlar": ["Kaliteli iç mekan", "Quattro sistemi güvenilir"], "dezavantajlar": ["Bakım maliyeti çok yüksek", "TSI yağ tüketimi"], "guvenilirlik": 78},
+    "DACIA": {"avantajlar": ["En düşük bakım/parça maliyeti", "Basit ve dayanıklı mekanik"], "dezavantajlar": ["Sınırlı donanım ve konfor", "Sert iç plastik"], "guvenilirlik": 80},
+    "SKODA": {"avantajlar": ["VW platformunu daha uygun fiyata sunar", "Geniş iç hacim"], "dezavantajlar": ["TSI/TDI ortak sorunları", "DSG bakım maliyeti"], "guvenilirlik": 77},
+    "NISSAN": {"avantajlar": ["Dayanıklı dizel motorlar", "İyi SUV donanım/fiyat"], "dezavantajlar": ["CVT şanzıman şikayetleri", "Pas eğilimi"], "guvenilirlik": 77},
 }
 
 # --- UZMAN AI SINIFLARI ---
+class CarExpertAI:
+    @staticmethod
+    def arac_analiz_et(sorgu_metni):
+        sorgu = sorgu_metni.lower().strip()
+        # Uzun anahtar kelimelere öncelik ver (örn. "civic 1.6" önce yakalansın)
+        for anahtar, veri in CAR_DATABASE.items():
+            for kw in veri["anahtar_kelimeler"]:
+                if kw in sorgu:
+                    av = "\n".join([f"  ✅ {x}" for x in veri["avantajlar"]])
+                    dz = "\n".join([f"  ⚠️ {x}" for x in veri["dezavantajlar"]])
+                    kr = "\n".join([f"  🔧 {x}" for x in veri["kronikler"]])
+                    return f"""**[ARAÇ ANALİZ RAPORU: {veri['ad']}]**
+- **Özellikler:** {veri['ozellikler']}
+
+**✅ AVANTAJLARI:**
+{av}
+
+**⚠️ DEZAVANTAJLARI:**
+{dz}
+
+**🔧 KRONİK SORUNLARI:**
+{kr}
+
+- **Genel Puan:** {veri['puan']} / 100"""
+        return None
+
 class EngineExpertAI:
     @staticmethod
     def motor_analiz_et(motor_kodu_veya_adi):
@@ -364,16 +706,10 @@ class EngineExpertAI:
         alias_map = {
             "1.5 DCI": "K9K", "1.5DCI": "K9K", "DCI": "K9K",
             "MULTIJET": "MULTIJET", "1.3 MULTIJET": "MULTIJET", "1.6 MULTIJET": "MULTIJET",
-            "TSI": "TSI", "TFSI": "TSI",
-            "TDI": "TDI",
-            "ECOBOOST": "ECOBOOST",
-            "TDCI": "TDCI",
-            "CDTI": "CDTI",
-            "HDI": "HDI", "HDİ": "HDI",
-            "CRDI": "CRDI", "CRDİ": "CRDI",
-            "OM651": "OM651",
-            "D4D": "D4D", "D-4D": "D4D",
-            "HYBRID": "HYBRID", "HİBRİT": "HYBRID", "HIBRIT": "HYBRID",
+            "TSI": "TSI", "TFSI": "TSI", "TDI": "TDI", "ECOBOOST": "ECOBOOST",
+            "TDCI": "TDCI", "CDTI": "CDTI", "HDI": "HDI", "HDİ": "HDI",
+            "CRDI": "CRDI", "CRDİ": "CRDI", "OM651": "OM651", "D4D": "D4D",
+            "D-4D": "D4D", "HYBRID": "HYBRID", "HİBRİT": "HYBRID", "HIBRIT": "HYBRID",
         }
         for anahtar in ENGINE_DATABASE:
             if anahtar in kod:
@@ -387,19 +723,19 @@ class EngineExpertAI:
         if eslesen_anahtar:
             m = ENGINE_DATABASE[eslesen_anahtar]
             avantaj_metni = "\n".join([f"  ✅ {a}" for a in m["avantajlar"]])
-            sorun_metni = "\n".join([f"  ⚠ {s}" for s in m["sorunlar"]])
-            return f"""**[ENGINE EXPERT AI - MOTOR ANALİZ RAPORU: {m['ad']}]**
-- **Genel Tanıtım:** {m['tanitim']}
+            sorun_metni = "\n".join([f"  ⚠️ {s}" for s in m["sorunlar"]])
+            return f"""**[ENGINE EXPERT AI - MOTOR RAPORU: {m['ad']}]**
+- **Tanıtım:** {m['tanitim']}
 
 **✅ AVANTAJLARI:**
 {avantaj_metni}
 
-**⚠ KRONİK SORUNLARI:**
+**⚠️ KRONİK SORUNLARI:**
 {sorun_metni}
 
 - **Bakım Maliyeti:** {m['bakim_maliyeti']}
 - **Genel Puan:** {m['puan']} / 100
-- **Son Karar:** {m['karar']}"""
+- **Karar:** {m['karar']}"""
         return None
 
 class BrandExpertAI:
@@ -410,16 +746,16 @@ class BrandExpertAI:
             if k in anahtar:
                 veri = BRAND_DATABASE[k]
                 avantaj_metni = "\n".join([f"  ✅ {a}" for a in veri["avantajlar"]])
-                dezavantaj_metni = "\n".join([f"  ⚠ {d}" for d in veri["dezavantajlar"]])
-                return f"""**[BRAND EXPERT AI - MARKA GÜVENİLİRLİK RAPORU: {k}]**
+                dezavantaj_metni = "\n".join([f"  ⚠️ {d}" for d in veri["dezavantajlar"]])
+                return f"""**[BRAND EXPERT AI - MARKA RAPORU: {k}]**
 
 **✅ AVANTAJLARI:**
 {avantaj_metni}
 
-**⚠ DEZAVANTAJLARI / DİKKAT EDİLMESİ GEREKENLER:**
+**⚠️ DEZAVANTAJLARI:**
 {dezavantaj_metni}
 
-- **Genel Güvenilirlik Puanı:** {veri['guvenilirlik']} / 100"""
+- **Güvenilirlik Puanı:** {veri['guvenilirlik']} / 100"""
         return None
 
 class AutomotiveDiagnosticAI:
@@ -427,81 +763,66 @@ class AutomotiveDiagnosticAI:
     def ariza_teshis_et(sikayet_metni):
         sorgu = sikayet_metni.lower().strip()
         if "sabah" in sorgu and ("çalışmıyor" in sorgu or "geç" in sorgu):
-            return """**[PROFESYONEL ARIZA RAPORU]**
-- **ARIZA:** Araç sabahları / soğukta çalışmıyor veya geç çalışıyor.
-- **OLASI NEDENLER:** Kızdırma/ateşleme bujisi arızası, enjektör geri dönüş kaçağı, zayıf akü CCA değeri.
-- **KONTROL EDİLECEK PARÇALAR:** Bujiler, enjektörler, akü voltajı.
-- **ÇÖZÜM:** Bujilerin veya enjektör valflerinin yenilenmesi.
+            return """**[ARIZA RAPORU]**
+- **ARIZA:** Sabahları / soğukta geç çalışma veya çalışmama.
+- **OLASI NEDENLER:** Kızdırma/ateşleme bujisi, enjektör kaçağı, zayıf akü.
 - **CİDDİYET:** YÜKSEK"""
         elif "p0300" in sorgu or "tekleme" in sorgu or "silkeleme" in sorgu:
-            return """**[PROFESYONEL ARIZA RAPORU]**
-- **ARIZA:** Motor silindir teklemesi / yük altında silkeleme (P0300).
-- **OLASI NEDENLER:** Ateşleme bobini delinmesi, ömrü bitmiş buji, enjektör tıkanıklığı.
-- **KONTROL EDİLECEK PARÇALAR:** Bujiler, bobinler, enjektörler.
-- **ÇÖZÜM:** Bobin ve buji seti değişimi, enjektör temizliği.
+            return """**[ARIZA RAPORU]**
+- **ARIZA:** Silindir teklemesi / yük altında silkeleme (P0300).
+- **OLASI NEDENLER:** Bobin, buji, enjektör tıkanıklığı.
 - **CİDDİYET:** YÜKSEK"""
         elif "hararet" in sorgu or "su eksiltiyor" in sorgu or "conta" in sorgu:
-            return """**[PROFESYONEL ARIZA RAPORU]**
-- **ARIZA:** Motor hararet yapması veya soğutma suyu eksiltmesi.
-- **OLASI NEDENLER:** Silindir kapak contası yanması, termostat arızası, radyatör kaçağı.
-- **KONTROL EDİLECEK PARÇALAR:** Kapak contası, termostat, devridaim.
-- **ÇÖZÜM:** Kapak contası rektefiyesi, termostat değişimi.
+            return """**[ARIZA RAPORU]**
+- **ARIZA:** Hararet / soğutma suyu eksiltme.
+- **OLASI NEDENLER:** Kapak contası, termostat, devridaim veya radyatör kaçağı.
 - **CİDDİYET:** KRİTİK - ARACI KULLANMAYIN!"""
         elif "titreşim" in sorgu or ("direksiyon" in sorgu and "titr" in sorgu):
-            return """**[PROFESYONEL ARIZA RAPORU]**
-- **ARIZA:** Direksiyonda veya kaportada titreşim.
-- **OLASI NEDENLER:** Lastik balans/rot-balans bozukluğu, fren diski deformasyonu, aks mili arızası.
-- **KONTROL EDİLECEK PARÇALAR:** Lastikler, fren diskleri, rot/rotil, aks.
-- **ÇÖZÜM:** Balans ayarı, gerekiyorsa disk/rotil değişimi.
+            return """**[ARIZA RAPORU]**
+- **ARIZA:** Direksiyon / kaporta titreşimi.
+- **OLASI NEDENLER:** Lastik balans, fren diski eğriliği, aks/rot boşluğu.
 - **CİDDİYET:** ORTA"""
         elif "duman" in sorgu:
-            if "mavi" in sorgu:
-                return """**[PROFESYONEL ARIZA RAPORU]**
-- **ARIZA:** Egzozdan mavi duman çıkışı.
-- **OLASI NEDENLER:** Yağ yanması - piston segmanları veya valf keçeleri aşınmış olabilir.
-- **ÇÖZÜM:** Yağ tüketim testi ve gerekirse motor revizyonu.
+            return """**[ARIZA RAPORU]**
+- **ARIZA:** Egzoz dumanı.
+- **AÇIKLAMA:** Mavi = yağ yanması, Beyaz (sürekli) = su karışımı/conta, Siyah = zengin yakıt karışımı.
 - **CİDDİYET:** YÜKSEK"""
-            elif "beyaz" in sorgu:
-                return """**[PROFESYONEL ARIZA RAPORU]**
-- **ARIZA:** Egzozdan beyaz/yoğun duman çıkışı.
-- **OLASI NEDENLER:** Soğutma suyu yanma odasına karışıyor olabilir (kapak contası) veya soğuk hava buharı.
-- **ÇÖZÜM:** Soğutma suyu seviyesi ve yağ-su karışımı kontrol edilmeli.
-- **CİDDİYET:** KRİTİK (sürekliyse) / NORMAL (soğuk havada kısa süreliyse)"""
-            else:
-                return """**[PROFESYONEL ARIZA RAPORU]**
-- **ARIZA:** Egzozdan duman çıkışı.
-- **OLASI NEDENLER:** Siyah: zengin karışım, Mavi: yağ yanması, Beyaz: su karışımı.
-- **ÇÖZÜM:** Duman rengi netleştirilip tekrar kontrol edilmeli.
-- **CİDDİYET:** ORTA-YÜKSEK"""
         return None
 
 def akilli_arama(soru: str) -> str:
     sorgu = soru.strip()
     sonuclar = []
 
-    # 1. Motor veritabanı
+    arac_yanit = CarExpertAI.arac_analiz_et(sorgu)
+    if arac_yanit:
+        sonuclar.append(arac_yanit)
+
     motor_yanit = EngineExpertAI.motor_analiz_et(sorgu)
     if motor_yanit:
         sonuclar.append(motor_yanit)
 
-    # 2. Marka veritabanı
     marka_yanit = BrandExpertAI.marka_analiz_et(sorgu)
     if marka_yanit:
         sonuclar.append(marka_yanit)
 
-    # 3. Arıza teşhis
     ariza_yanit = AutomotiveDiagnosticAI.ariza_teshis_et(sorgu)
     if ariza_yanit:
         sonuclar.append(ariza_yanit)
 
-    # 4. CarComplaints direkt arama linki
-    cc_url = f"https://www.carcomplaints.com/search/?q={requests.utils.quote(sorgu)}"
-    sonuclar.append(f"🔗 **CarComplaints.com'da Ara:** [{sorgu} için tüm kronik şikayetleri gör]({cc_url})")
+    # Küresel veritabanları için canlı arama linkleri
+    q_enc = requests.utils.quote(sorgu)
+    linkler = (
+        f"🌐 **Dünya Geneli Ek Kaynaklarda '{sorgu}' Ara:**\n"
+        f"- [CarComplaints (Kronik Şikayetler)](https://www.carcomplaints.com/search/?q={q_enc})\n"
+        f"- [Auto-Data (Teknik Özellikler)](https://www.google.com/search?q=site:auto-data.net+{q_enc})\n"
+        f"- [RepairPal (Maliyet & Sorunlar)](https://www.google.com/search?q=site:repairpal.com+{q_enc})"
+    )
+    sonuclar.append(linkler)
 
     if len(sonuclar) == 1:
         sonuclar.insert(
             0,
-            f"**[AUTO-LAB BİLGİ BANKASI: '{sorgu}']**\nYerel motor/marka/arıza eşleşmesi bulunamadı. Motor kodu (`B58`, `K9K`, `TSI`, `MultiJet`), marka (`Toyota`, `BMW`, `Fiat`) veya şikayet (`P0300`, `hararet`, `sabah çalışmıyor`, `mavi duman`) yazabilirsin.",
+            f"**[AUTO-LAB BİLGİ BANKASI: '{sorgu}']**\nYerel kayıt bulunamadı. Şu örnekleri deneyebilirsin: `Civic 1.6 iES`, `Doblo 1.6`, `Egea`, `Golf`, `Passat`, `320i`, `Corolla`, `B58`, `K9K`, `P0300`, `hararet`.",
         )
 
     return "\n\n---\n\n".join(sonuclar)
@@ -572,7 +893,7 @@ st.markdown(
     """
     <div class="search-hero">
         <h1>AUTO-LAB</h1>
-        <p>Motor kodu, marka, arıza veya soru yaz</p>
+        <p>Araba modeli, motor kodu, marka veya arıza yaz</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -583,7 +904,7 @@ with st.form("arama_formu", clear_on_submit=False):
     with c1:
         soru = st.text_input(
             "Arama",
-            placeholder="Örn: B58, Toyota, K9K, P0300, hararet...",
+            placeholder="Örn: Civic 1.6 iES, Doblo 1.6, Golf, 320i, B58, P0300...",
             label_visibility="collapsed",
         )
     with c2:
