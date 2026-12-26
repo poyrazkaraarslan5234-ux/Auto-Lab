@@ -117,4 +117,187 @@ except Exception:
 # ======================================================================================
 CAR_DATABASE = {
     "CIVIC 1.6 IES": {
-        "ad": "Honda Civic 1.
+        "ad": "Honda Civic 1.6 iES (1998-2001 / EK Kasa)",
+        "anahtar_kelimeler": ["civic 1.6", "1.6 ies", "ies", "honda civic 2001", "ek kasa"],
+        "ozellikler": "1.6L D16Y4/D16V atmosferik benzinli • 120 HP / 145 Nm • 5 ileri manuel veya 4 ileri otomatik.",
+        "avantajlar": ["Dayanıklı mekanik", "Yol tutuşu ve modifiye kültürü", "Hızlı ikinci el"],
+        "dezavantajlar": ["Zayıf yalıtım", "Arka çamurluk pas riski"],
+        "kronikler": ["Arka çamurluk çürümesi", "Distribütör/ateşleme", "Alt takım boşluğu"],
+        "puan": 84,
+    },
+    "DOBLO 1.6": {
+        "ad": "Fiat Doblo 1.6 MultiJet",
+        "anahtar_kelimeler": ["doblo 1.6", "doblo 2011", "doblo"],
+        "ozellikler": "1.6L MultiJet turbo dizel • 105-120 HP • 6 ileri manuel • Geniş hacim.",
+        "avantajlar": ["Güçlü tork", "Ucuz parça/usta", "Geniş bagaj"],
+        "dezavantajlar": ["Rüzgar sesi", "Sert iç plastik"],
+        "kronikler": ["DPF/EGR tıkanıklığı", "Enjektör pulları", "Turbo hortumu"],
+        "puan": 83,
+    },
+    "EGEA": {
+        "ad": "Fiat Egea",
+        "anahtar_kelimeler": ["egea", "tipo"],
+        "ozellikler": "1.4 Fire / 1.3 MultiJet / 1.6 MultiJet • Manuel veya DCT.",
+        "avantajlar": ["Fiyat/performans", "MultiJet ekonomi", "Hızlı satış"],
+        "dezavantajlar": ["1.4 Fire hantal", "Yalıtım orta"],
+        "kronikler": ["1.4 Fire yağ eksiltme", "DPF/zincir sesi", "Ekran donması"],
+        "puan": 82,
+    },
+    "GOLF": {
+        "ad": "Volkswagen Golf",
+        "anahtar_kelimeler": ["golf", "golf 7", "golf 8"],
+        "ozellikler": "TSI / TDI • Manuel veya 7 ileri DSG.",
+        "avantajlar": ["Yalıtım ve iç kalite", "Yol tutuşu"],
+        "dezavantajlar": ["DSG bakım maliyeti", "Parça pahalı"],
+        "kronikler": ["DSG mekatronik/kavrama", "Su pompası kaçağı"],
+        "puan": 86,
+    },
+}
+
+ENGINE_DATABASE = {
+    "B58": {
+        "ad": "BMW B58 (3.0L Turbo I6 Benzinli)",
+        "tanitim": "BMW'nin sıralı 6 silindirli motoru.",
+        "avantajlar": ["Yüksek tork/basınç dayanımı", "300.000+ km potansiyeli"],
+        "sorunlar": ["Su pompası/termostat terlemesi", "HPFP nadir arıza"],
+        "bakim_maliyeti": "Orta-Yüksek", "puan": 96, "karar": "TERCİH EDİLEBİLİR 🟢",
+    },
+    "K9K": {
+        "ad": "Renault/Nissan 1.5 dCi (K9K)",
+        "tanitim": "Yaygın küçük hacimli dizel motor.",
+        "avantajlar": ["Düşük tüketim", "Ucuz parça/işçilik"],
+        "sorunlar": ["EGR/DPF tıkanması", "Turbo yüklenmesi"],
+        "bakim_maliyeti": "Düşük", "puan": 88, "karar": "TERCİH EDİLEBİLİR 🟢",
+    },
+    "MULTIJET": {
+        "ad": "Fiat 1.3 / 1.6 MultiJet",
+        "tanitim": "Dayanıklı dizel aile.",
+        "avantajlar": ["Parça bolluğu", "Ekonomik"],
+        "sorunlar": ["1.3 zincir gerdirici", "DPF"],
+        "bakim_maliyeti": "Düşük", "puan": 90, "karar": "TERCİH EDİLEBİLİR 🟢",
+    },
+}
+
+BRAND_DATABASE = {
+    "TOYOTA": {"avantajlar": ["Güvenilirlik", "İkinci el"], "dezavantajlar": ["Parça primi"], "guvenilirlik": 93},
+    "HONDA": {"avantajlar": ["Dayanıklı motor", "Sürüş"], "dezavantajlar": ["CVT kontrolü"], "guvenilirlik": 88},
+    "BMW": {"avantajlar": ["Sürüş", "Prestij"], "dezavantajlar": ["Bakım maliyeti"], "guvenilirlik": 80},
+}
+
+class CarExpertAI:
+    @staticmethod
+    def arac_analiz_et(sorgu_metni):
+        sorgu = sorgu_metni.lower().strip()
+        for veri in CAR_DATABASE.values():
+            if any(kw in sorgu for kw in veri["anahtar_kelimeler"]):
+                return (
+                    f"{veri['ad']} | Özellikler: {veri['ozellikler']} | "
+                    f"Avantaj: {', '.join(veri['avantajlar'])} | "
+                    f"Dezavantaj: {', '.join(veri['dezavantajlar'])} | "
+                    f"Kronik: {', '.join(veri['kronikler'])}"
+                )
+        return ""
+
+class EngineExpertAI:
+    @staticmethod
+    def motor_analiz_et(kod_metni):
+        kod = kod_metni.upper().strip()
+        for k, m in ENGINE_DATABASE.items():
+            if k in kod:
+                return (
+                    f"{m['ad']} | Avantaj: {', '.join(m['avantajlar'])} | "
+                    f"Sorun: {', '.join(m['sorunlar'])} | Karar: {m['karar']}"
+                )
+        return ""
+
+class BrandExpertAI:
+    @staticmethod
+    def marka_analiz_et(marka_metni):
+        m = marka_metni.upper().strip()
+        for k, v in BRAND_DATABASE.items():
+            if k in m:
+                return f"{k} | Avantaj: {', '.join(v['avantajlar'])} | Dezavantaj: {', '.join(v['dezavantajlar'])}"
+        return ""
+
+class AutomotiveDiagnosticAI:
+    @staticmethod
+    def ariza_teshis_et(sikayet_metni):
+        s = sikayet_metni.lower()
+        if "p0300" in s or "tekleme" in s:
+            return "P0300/Tekleme: bobin, buji, enjektör."
+        if "hararet" in s:
+            return "Hararet: termostat, devridaim, kapak contası."
+        return ""
+
+def yerel_baglam_topla(soru: str) -> str:
+    parcalar = [
+        CarExpertAI.arac_analiz_et(soru),
+        EngineExpertAI.motor_analiz_et(soru),
+        BrandExpertAI.marka_analiz_et(soru),
+        AutomotiveDiagnosticAI.ariza_teshis_et(soru),
+    ]
+    return "\n".join([p for p in parcalar if p])
+
+# --- TEK ARAMA MOTORU ARAYÜZÜ ---
+st.markdown(
+    """
+    <style>
+    html, body, [class*="css"] { font-family: system-ui, -apple-system, sans-serif; color: #eef2ff !important; }
+    .stApp { background: #0c0d12; }
+    [data-testid="stSidebar"], header, footer { display: none !important; }
+    .hero { text-align: center; margin-top: 14vh; margin-bottom: 1.5rem; }
+    .hero h1 { font-size: 2.4rem; color: #00f3ff; margin: 0; }
+    .hero p { color: #94a3b8; margin-top: 0.4rem; }
+    .stTextInput > div > div > input {
+        background: #141824 !important;
+        border: 1px solid rgba(0, 243, 255, 0.45) !important;
+        border-radius: 12px !important;
+        padding: 0.9rem 1rem !important;
+        font-size: 1.05rem !important;
+        color: #f8fafc !important;
+    }
+    .stFormSubmitButton > button {
+        width: 100%; height: 3.1rem; border-radius: 12px;
+        background: #00f3ff !important; color: #090b10 !important;
+        font-weight: 700 !important; border: none !important;
+    }
+    .cevap-kutu {
+        margin-top: 1.5rem; background: #141824;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-left: 3px solid #00f3ff; border-radius: 12px;
+        padding: 1.25rem 1.4rem; line-height: 1.65;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.markdown('<div class="hero"><h1>AUTO-LAB</h1><p>Sorunu yaz, yapay zeka cevaplasın</p></div>', unsafe_allow_html=True)
+
+with st.form("ai_form", clear_on_submit=False):
+    c1, c2 = st.columns([5, 1])
+    with c1:
+        soru = st.text_input("Soru", placeholder="Sorunu yaz...", label_visibility="collapsed")
+    with c2:
+        gonder = st.form_submit_button("Sor")
+
+if gonder and soru.strip():
+    q = soru.strip()
+    baglam = yerel_baglam_topla(q)
+    with st.spinner("Yapay zeka cevaplıyor..."):
+        ai_yanit = yapay_zekaya_sor(q, baglam)
+
+    if ai_yanit:
+        cevap = ai_yanit
+    elif baglam:
+        cevap = f"**Yerel Kayıt (API anahtarı bulunamadı):**\n\n{baglam}"
+    else:
+        q_enc = requests.utils.quote(q)
+        cevap = (
+            "⚠️ **GEMINI_API_KEY ayarlı değil.** `.streamlit/secrets.toml` içine `GEMINI_API_KEY` ekle.\n\n"
+            f"- [CarComplaints Arama](https://www.carcomplaints.com/search/?q={q_enc})"
+        )
+    st.session_state["son_cevap"] = cevap
+
+if "son_cevap" in st.session_state:
+    st.markdown(f'<div class="cevap-kutu">\n\n{st.session_state["son_cevap"]}\n\n</div>', unsafe_allow_html=True)
